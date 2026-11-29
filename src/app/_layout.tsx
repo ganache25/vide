@@ -41,6 +41,7 @@ export default function RootLayout() {
         <Stack.Screen name="credits" options={{ title: '' }} />
         <Stack.Screen name="guide" options={{ title: '' }} />
         <Stack.Screen name="outils/quiz" options={{ title: 'Quiz du socle' }} />
+        <Stack.Screen name="outils/quiz-maf" options={{ title: 'Quiz MAF' }} />
         <Stack.Screen name="outils/calculs" options={{ title: 'Calculateurs' }} />
         <Stack.Screen name="outils/mercuriale" options={{ title: 'Ma mercuriale' }} />
       </Stack>

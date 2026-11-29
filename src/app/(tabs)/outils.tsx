@@ -22,6 +22,12 @@ export default function Outils() {
 
       <Liste>
         <Ligne
+          icone="ribbon"
+          titre="Quiz MAF Barman 2027"
+          sousTitre="Socle, fiches produits ABF et histoire du cocktail, rien d’autre"
+          onPress={() => router.push('/outils/quiz-maf')}
+        />
+        <Ligne
           icone="pricetags"
           titre="Ma mercuriale"
           sousTitre={

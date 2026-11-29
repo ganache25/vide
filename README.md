@@ -23,6 +23,9 @@ cocktails de référence et connaissance des alcools.
   - *Culture bar* : frise du cocktail, grandes époques, figures, bars mythiques, livres, brigade, service.
   - *Matériel de bar* : 21 outils et 20 verres illustrés, usage et conseils.
   - *Guide du socle* : bonnes pratiques, familles, méthodes, calcul du TAV, lexique.
+- **Quiz MAF Barman 2027** : quiz séparé limité au programme — les 36 cocktails du socle, 200 questions tirées
+  des fiches produits ABF et 59 du dossier « Histoire du cocktail » (`src/data/quizMaf.ts`), chaque correction
+  citant sa source.
 - **Outils** : quiz (socle, produits, matériel, culture bar, lexique ; 5 à 30 questions), mercuriale
   personnelle, calculateur de coût d'une dose et convertisseur de volumes.
 - **Effets visuels** : écran d'ouverture animé, grande scène d'en-tête sur chaque fiche (verre qui se

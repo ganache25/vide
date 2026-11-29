@@ -5,12 +5,23 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import { Anneau, Bulles, Confettis, Degrade } from '../../components/fx';
 import { Apparition, Bouton, Card, Chips, Hero, Ligne, Liste, P, Page, Tag, Titre, Touche } from '../../components/ui';
-import { THEMES, genererQuiz, type Question, type Theme } from '../../lib/quiz';
+import { THEMES, genererQuiz, type Question } from '../../lib/quiz';
 import { C, DEGRADE_SCENE, F, R, S } from '../../theme';
 
-export default function Quiz() {
+type Props = {
+  themes: { v: string; l: string }[];
+  generer: (theme: string, nombre: number) => Question[];
+  surtitre: string;
+  titre: string;
+  texte: string;
+  /** Nombres de questions proposés. */
+  nombres?: string[];
+  mention?: string;
+};
+
+export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = ['5', '10', '20', '30'], mention }: Props) {
   const router = useRouter();
-  const [theme, setTheme] = useState<Theme>('tout');
+  const [theme, setTheme] = useState(themes[0].v);
   const [nombre, setNombre] = useState('10');
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -31,7 +42,7 @@ export default function Quiz() {
   }, [index, choisie, total, progression]);
 
   const lancer = () => {
-    setQuestions(genererQuiz(theme, Number(nombre)));
+    setQuestions(generer(theme, Number(nombre)));
     setIndex(0);
     setReponses([]);
   };
@@ -39,18 +50,19 @@ export default function Quiz() {
   if (!questions) {
     return (
       <Page>
-        <Hero surtitre="Révision" titre="Composez votre quiz" texte="Les questions sont tirées au hasard dans les contenus de l’application : aucune série ne se ressemble." />
+        <Hero surtitre={surtitre} titre={titre} texte={texte} />
         <Card>
           <Titre>Thème</Titre>
-          <Chips<Theme> valeur={theme} onChange={setTheme} options={THEMES} />
+          <Chips<string> valeur={theme} onChange={setTheme} options={themes} />
           <Titre>Nombre de questions</Titre>
           <Chips<string>
             valeur={nombre}
             onChange={setNombre}
-            options={['5', '10', '20', '30'].map((v) => ({ v, l: v }))}
+            options={nombres.map((v) => ({ v, l: v }))}
           />
         </Card>
         <Bouton label="Commencer" icone="play" onPress={lancer} />
+        {mention ? <P muted>{mention}</P> : null}
       </Page>
     );
   }
@@ -58,7 +70,7 @@ export default function Quiz() {
   if (fini) {
     const score = questions.filter((x, k) => reponses[k] === x.bonne).length;
     const ratees = questions.filter((x, k) => reponses[k] !== x.bonne);
-    const aRevoir = [...new Map(ratees.map((x) => [x.sujet, x])).values()];
+    const aRevoir = ratees;
     return (
       <Page>
         <View style={s.resultat}>
@@ -84,7 +96,13 @@ export default function Quiz() {
             <Titre>À revoir</Titre>
             <Liste>
               {aRevoir.map((x) => (
-                <Ligne key={x.sujet} icone="refresh" titre={x.sujet} sousTitre={x.enonce} onPress={() => router.push(x.lien)} />
+                <Ligne
+                  key={x.sujet + x.enonce}
+                  icone="refresh"
+                  titre={x.sujet}
+                  sousTitre={x.explication ? `${x.enonce} → ${x.bonne}. ${x.explication}` : `${x.enonce} → ${x.bonne}`}
+                  onPress={() => (x.lien ? router.push(x.lien as never) : undefined)}
+                />
               ))}
             </Liste>
           </>
@@ -111,7 +129,7 @@ export default function Quiz() {
           <Text style={s.compteur}>
             Question {index + 1} sur {total}
           </Text>
-          <Tag>{THEMES.find((t) => t.v === q!.theme)?.l}</Tag>
+          <Tag>{themes.find((t) => t.v === q!.theme)?.l ?? q!.theme}</Tag>
         </View>
         <View style={s.barre}>
           <Animated.View
@@ -160,9 +178,11 @@ export default function Quiz() {
         </View>
 
         {choisie ? (
-          <P muted>
-            {choisie === q!.bonne ? 'Bonne réponse.' : `La bonne réponse : ${q!.bonne}`} À revoir : {q!.sujet}.
-          </P>
+          <View style={s.correction}>
+            <Text style={s.correctionTitre}>{choisie === q!.bonne ? 'Bonne réponse.' : `La bonne réponse : ${q!.bonne}`}</Text>
+            {q!.explication ? <Text style={s.correctionTxt}>{q!.explication}</Text> : null}
+            <Text style={s.correctionSource}>{q!.source ? `Source : ${q!.source}` : `À revoir : ${q!.sujet}`}</Text>
+          </View>
         ) : null}
       </Apparition>
     </Page>
@@ -170,6 +190,10 @@ export default function Quiz() {
 }
 
 const s = StyleSheet.create({
+  correction: { backgroundColor: C.cardAlt, borderRadius: R.md, padding: S.md + 2, gap: 4 },
+  correctionTitre: { color: C.text, fontSize: 15, fontWeight: '700' },
+  correctionTxt: { color: C.text, fontSize: 14, lineHeight: 20 },
+  correctionSource: { color: C.muted, fontSize: 12 },
   resultat: { borderRadius: R.lg + 6, overflow: 'hidden', alignItems: 'center', paddingVertical: S.xl + 6, paddingHorizontal: S.lg, gap: S.md },
   score: { color: '#FFFFFF', fontFamily: F.display, fontSize: 40 },
   scoreSur: { color: '#F3D5DD', fontSize: 18 },
@@ -192,3 +216,15 @@ const s = StyleSheet.create({
   },
   choixTxt: { color: C.text, fontSize: 16, fontWeight: '500', flex: 1 },
 });
+
+export default function Quiz() {
+  return (
+    <QuizEcran
+      themes={THEMES}
+      generer={(t, n) => genererQuiz(t as Parameters<typeof genererQuiz>[0], n)}
+      surtitre="Révision"
+      titre="Composez votre quiz"
+      texte="Les questions sont tirées au hasard dans les contenus de l’application : aucune série ne se ressemble."
+    />
+  );
+}

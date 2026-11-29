@@ -21,18 +21,23 @@ export const THEMES: { v: Theme; l: string }[] = [
 ];
 
 export type Question = {
-  theme: Exclude<Theme, 'tout'>;
+  /** Thème de la question (thèmes du quiz général, ou du quiz MAF). */
+  theme: string;
   enonce: string;
   choix: string[];
   bonne: string;
   /** Ce qu'il faut revoir en cas d'erreur, et où. */
   sujet: string;
+  /** Page de l'application où revoir la notion ; vide s'il n'y en a pas. */
   lien: string;
+  /** Source et explication affichées après la réponse (quiz MAF). */
+  source?: string;
+  explication?: string;
 };
 
 const hasard = (n: number) => Math.floor(Math.random() * n);
 
-function melanger<T>(t: T[]): T[] {
+export function melanger<T>(t: T[]): T[] {
   const a = [...t];
   for (let i = a.length - 1; i > 0; i--) {
     const j = hasard(i + 1);
@@ -137,7 +142,7 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
   },
 ];
 
-function questionSocle(liste: Fiche[] = COCKTAILS, theme: 'socle' | 'iba' = 'socle'): Question {
+export function questionSocle(liste: Fiche[] = COCKTAILS, theme: 'socle' | 'iba' = 'socle'): Question {
   const c = liste[hasard(liste.length)];
   for (const g of melanger(GEN_SOCLE)) {
     const q = g(c, liste);
