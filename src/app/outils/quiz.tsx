@@ -224,7 +224,8 @@ export default function Quiz() {
       generer={(t, n) => genererQuiz(t as Parameters<typeof genererQuiz>[0], n)}
       surtitre="Révision"
       titre="Composez votre quiz"
-      texte="Les questions sont tirées au hasard dans les contenus de l’application : aucune série ne se ressemble."
+      texte="Les questions sont tirées au hasard dans les contenus de l’application et dans les banques rédigées d’après le socle, les fiches ABF et le dossier d’histoire : aucune série ne se ressemble."
+      nombres={['10', '20', '30', '50']}
     />
   );
 }

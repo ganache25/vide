@@ -4,8 +4,8 @@
 //   - le dossier « Histoire du cocktail », via la même banque.
 
 import { COCKTAILS } from '../data/cocktails';
-import { BANQUE_HISTOIRE, BANQUE_PRODUITS, LIENS_SUJETS, NOMS_SUJETS, type QuestionMaf } from '../data/quizMaf';
-import { melanger, questionSocle, type Question } from './quiz';
+import type { QuestionMaf } from '../data/quizMaf';
+import { depuisBanque, melanger, questionSocle, QUESTIONS_HISTOIRE, QUESTIONS_PRODUITS, QUESTIONS_SOCLE, type Question } from './quiz';
 
 export const THEMES_MAF = [
   { v: 'tout', l: 'Tout le programme' },
@@ -14,42 +14,38 @@ export const THEMES_MAF = [
   { v: 'histoire', l: 'Histoire' },
 ];
 
-const versQuestion = (x: QuestionMaf, theme: string): Question => ({
-  theme,
-  enonce: x.enonce,
-  bonne: x.bonne,
-  choix: melanger([x.bonne, ...melanger(x.faux).slice(0, 3)]),
-  sujet: NOMS_SUJETS[x.sujet] ?? x.sujet,
-  lien: LIENS_SUJETS[x.sujet] ?? '',
-  source: x.source,
-  explication: x.explication,
-});
-
 function tirer(banque: QuestionMaf[], nombre: number, theme: string): Question[] {
-  return melanger(banque).slice(0, nombre).map((x) => versQuestion(x, theme));
+  return melanger(banque).slice(0, nombre).map((x) => depuisBanque(x, theme));
 }
 
+// Socle : questions générées sur les 36 fiches + banque tirée du document (bonnes pratiques, historiques…).
 function socle(nombre: number): Question[] {
+  const deBanque = tirer(QUESTIONS_SOCLE, Math.floor(nombre / 2), 'socle');
   const res: Question[] = [];
   const vus = new Set<string>();
   let essais = 0;
-  while (res.length < nombre && essais < nombre * 30) {
+  while (res.length < nombre - deBanque.length && essais < nombre * 30) {
     essais++;
     const q = questionSocle(COCKTAILS, 'socle');
     if (vus.has(q.enonce) || !q.choix.includes(q.bonne)) continue;
     vus.add(q.enonce);
     res.push({ ...q, source: 'Socle des cocktails de référence' });
   }
-  return res;
+  return melanger([...res, ...deBanque]);
 }
 
 export function genererQuizMaf(theme: string, nombre: number): Question[] {
   if (theme === 'socle') return socle(nombre);
-  if (theme === 'produits') return tirer(BANQUE_PRODUITS, nombre, 'produits');
-  if (theme === 'histoire') return tirer(BANQUE_HISTOIRE, nombre, 'histoire');
+  if (theme === 'produits') return tirer(QUESTIONS_PRODUITS, nombre, 'produits');
+  if (theme === 'histoire') return tirer(QUESTIONS_HISTOIRE, nombre, 'histoire');
   // Tout le programme : un tiers de chaque partie.
   const n = Math.ceil(nombre / 3);
-  return melanger([...socle(n), ...tirer(BANQUE_PRODUITS, n, 'produits'), ...tirer(BANQUE_HISTOIRE, n, 'histoire')]).slice(0, nombre);
+  return melanger([...socle(n), ...tirer(QUESTIONS_PRODUITS, n, 'produits'), ...tirer(QUESTIONS_HISTOIRE, n, 'histoire')]).slice(0, nombre);
 }
 
-export const TAILLE_BANQUE = { socle: COCKTAILS.length, produits: BANQUE_PRODUITS.length, histoire: BANQUE_HISTOIRE.length };
+export const TAILLE_BANQUE = {
+  socle: COCKTAILS.length,
+  socleBanque: QUESTIONS_SOCLE.length,
+  produits: QUESTIONS_PRODUITS.length,
+  histoire: QUESTIONS_HISTOIRE.length,
+};

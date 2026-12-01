@@ -44,6 +44,7 @@ export const NOMS_SUJETS: Record<string, string> = {
   cafe: 'Café',
   sodas: 'Sodas',
   histoire: 'Histoire du cocktail',
+  socle: 'Socle des cocktails de référence',
 };
 
 /** Fiche de l'application où relire le produit. */
@@ -62,6 +63,7 @@ export const LIENS_SUJETS: Record<string, string> = {
   pisco: '/alcool/pisco',
   cafe: '/alcool/cafe',
   sodas: '/alcool/sodas',
+  socle: '/guide',
 };
 
 const ABF = (p: string) => `Fiche ABF ${p}`;

@@ -5,10 +5,12 @@ import { BARS, FIGURES, LIVRES } from '../data/cultureBar';
 import { FAMILLES, LEXIQUE } from '../data/guide';
 import { MAISONS } from '../data/maisons';
 import { OUTILS, VERRERIE_DETAIL } from '../data/materiel';
+import { BANQUE_HISTOIRE, BANQUE_PRODUITS, LIENS_SUJETS, NOMS_SUJETS, type QuestionMaf } from '../data/quizMaf';
+import { BANQUE_SOCLE, PLUS_HISTOIRE, PLUS_PRODUITS } from '../data/quizMafPlus';
 import { categorieDe } from './calc';
 import { LIB_CATEGORIE, LIB_METHODE, LIB_TYPE, VERRES, type Fiche } from '../data/types';
 
-export type Theme = 'tout' | 'socle' | 'iba' | 'produits' | 'materiel' | 'culture' | 'lexique';
+export type Theme = 'tout' | 'socle' | 'iba' | 'produits' | 'materiel' | 'culture' | 'histoire' | 'lexique';
 
 export const THEMES: { v: Theme; l: string }[] = [
   { v: 'tout', l: 'Tout' },
@@ -17,6 +19,7 @@ export const THEMES: { v: Theme; l: string }[] = [
   { v: 'produits', l: 'Produits' },
   { v: 'materiel', l: 'Matériel' },
   { v: 'culture', l: 'Culture bar' },
+  { v: 'histoire', l: 'Histoire' },
   { v: 'lexique', l: 'Lexique' },
 ];
 
@@ -384,17 +387,39 @@ function questionLexique(): Question {
   };
 }
 
+// Banques rédigées d'après les documents de référence (socle, fiches ABF, histoire du cocktail).
+export const QUESTIONS_SOCLE = BANQUE_SOCLE;
+export const QUESTIONS_PRODUITS = [...BANQUE_PRODUITS, ...PLUS_PRODUITS];
+export const QUESTIONS_HISTOIRE = [...BANQUE_HISTOIRE, ...PLUS_HISTOIRE];
+
+export function depuisBanque(x: QuestionMaf, theme: string): Question {
+  return {
+    theme,
+    enonce: x.enonce,
+    bonne: x.bonne,
+    choix: melanger([x.bonne, ...melanger(x.faux).slice(0, 3)]),
+    sujet: NOMS_SUJETS[x.sujet] ?? x.sujet,
+    lien: LIENS_SUJETS[x.sujet] ?? '',
+    source: x.source,
+    explication: x.explication,
+  };
+}
+
+const piocher = (banque: QuestionMaf[], theme: string) => depuisBanque(banque[hasard(banque.length)], theme);
+
 const PAR_THEME: Record<Exclude<Theme, 'tout'>, () => Question> = {
-  socle: () => questionSocle(),
+  // Moitié questions générées sur les 36 fiches, moitié banque (bonnes pratiques, familles, historiques…).
+  socle: () => (Math.random() < 0.5 ? questionSocle() : piocher(QUESTIONS_SOCLE, 'socle')),
   iba: () => questionSocle(COCKTAILS_HS, 'iba'),
-  produits: questionProduits,
+  produits: () => (Math.random() < 0.5 ? questionProduits() : piocher(QUESTIONS_PRODUITS, 'produits')),
   materiel: questionMateriel,
   culture: questionCulture,
+  histoire: () => piocher(QUESTIONS_HISTOIRE, 'histoire'),
   lexique: questionLexique,
 };
 
 // En mode « Tout », le socle pèse double : c'est le cœur du référentiel.
-const MELANGE: Exclude<Theme, 'tout'>[] = ['socle', 'socle', 'iba', 'produits', 'materiel', 'culture', 'lexique'];
+const MELANGE: Exclude<Theme, 'tout'>[] = ['socle', 'socle', 'iba', 'produits', 'produits', 'materiel', 'culture', 'histoire', 'lexique'];
 
 export function genererQuiz(theme: Theme = 'tout', nombre = 10): Question[] {
   const questions: Question[] = [];
