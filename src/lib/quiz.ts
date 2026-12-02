@@ -31,6 +31,8 @@ export type Question = {
   bonne: string;
   /** Ce qu'il faut revoir en cas d'erreur, et où. */
   sujet: string;
+  /** Sujet affiché au-dessus de la question (produit, cocktail) quand il ne trahit pas la réponse. */
+  rubrique?: string;
   /** Page de l'application où revoir la notion ; vide s'il n'y en a pas. */
   lien: string;
   /** Source et explication affichées après la réponse (quiz MAF). */
@@ -53,6 +55,12 @@ export function melanger<T>(t: T[]): T[] {
 function choix(bonne: string, leurres: string[], n = 4): string[] {
   const uniques = [...new Set(leurres)].filter((l) => l !== bonne);
   return melanger([bonne, ...melanger(uniques).slice(0, n - 1)]);
+}
+
+// N'affiche le sujet que s'il ne figure dans aucun des choix (sinon il donnerait la réponse).
+function avecRubrique(q: Question, rubrique: string): Question {
+  const r = rubrique.toLowerCase();
+  return q.choix.some((c) => c.toLowerCase().includes(r)) ? q : { ...q, rubrique };
 }
 
 const min = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
@@ -149,9 +157,9 @@ export function questionSocle(liste: Fiche[] = COCKTAILS, theme: 'socle' | 'iba'
   const c = liste[hasard(liste.length)];
   for (const g of melanger(GEN_SOCLE)) {
     const q = g(c, liste);
-    if (q && q.choix.length >= 2) return { ...q, theme, sujet: c.nom, lien: `/cocktail/${c.id}` };
+    if (q && q.choix.length >= 2) return avecRubrique({ ...q, theme, sujet: c.nom, lien: `/cocktail/${c.id}` }, c.nom);
   }
-  return { ...GEN_SOCLE[0](c, liste)!, theme, sujet: c.nom, lien: `/cocktail/${c.id}` };
+  return avecRubrique({ ...GEN_SOCLE[0](c, liste)!, theme, sujet: c.nom, lien: `/cocktail/${c.id}` }, c.nom);
 }
 
 // ───────────── Culture produits ─────────────
@@ -161,6 +169,12 @@ const AVEC_DATES = ALCOOLS.filter((a) => (a.dates?.length ?? 0) > 0);
 const TOUTES_DATES = AVEC_DATES.flatMap((a) => a.dates!.map((d) => d[0]));
 
 function questionProduits(): Question {
+  const q = questionProduitsBrute();
+  const nom = q.sujet.split(' · ').pop()!;
+  return avecRubrique(q, nom);
+}
+
+function questionProduitsBrute(): Question {
   const sorte = hasard(8);
   if (sorte >= 6) {
     const ids = Object.keys(MAISONS).filter((id) => MAISONS[id].length >= 4);
@@ -393,7 +407,10 @@ export const QUESTIONS_PRODUITS = [...BANQUE_PRODUITS, ...PLUS_PRODUITS];
 export const QUESTIONS_HISTOIRE = [...BANQUE_HISTOIRE, ...PLUS_HISTOIRE];
 
 export function depuisBanque(x: QuestionMaf, theme: string): Question {
+  const nom = x.sujet === 'histoire' || x.sujet === 'socle' ? undefined : NOMS_SUJETS[x.sujet];
   return {
+    // Sujet affiché, sauf s'il apparaît dans la bonne réponse et la trahirait.
+    rubrique: nom && !x.bonne.toLowerCase().includes(nom.toLowerCase()) ? nom : undefined,
     theme,
     enonce: x.enonce,
     bonne: x.bonne,

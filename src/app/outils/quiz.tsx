@@ -143,6 +143,7 @@ export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = [
 
       <Apparition key={index} style={{ gap: S.lg }}>
         <Card>
+          {q!.rubrique ? <Text style={s.rubrique}>{q!.rubrique}</Text> : null}
           <Text style={s.enonce}>{q!.enonce}</Text>
         </Card>
 
@@ -201,6 +202,7 @@ const s = StyleSheet.create({
   compteur: { color: C.muted, fontSize: 13, fontWeight: '600' },
   barre: { height: 8, borderRadius: 4, backgroundColor: C.accentDark, overflow: 'hidden' },
   barrePleine: { height: 8, borderRadius: 4, backgroundColor: C.accent },
+  rubrique: { color: C.accent, fontSize: 12, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 6 },
   enonce: { color: C.text, fontSize: 20, lineHeight: 28, fontWeight: '700' },
   choix: {
     flexDirection: 'row',
