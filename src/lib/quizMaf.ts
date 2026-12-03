@@ -5,6 +5,7 @@
 
 import { COCKTAILS } from '../data/cocktails';
 import type { QuestionMaf } from '../data/quizMaf';
+import { questionChronologie } from './quizGenere';
 import { depuisBanque, melanger, questionSocle, QUESTIONS_HISTOIRE, QUESTIONS_PRODUITS, QUESTIONS_SOCLE, type Question } from './quiz';
 
 export const THEMES_MAF = [
@@ -34,13 +35,25 @@ function socle(nombre: number): Question[] {
   return melanger([...res, ...deBanque]);
 }
 
+// Histoire : la banque, plus une ou deux questions de chronologie tirées de la frise.
+function histoire(nombre: number): Question[] {
+  const chrono = Math.min(2, Math.floor(nombre / 8));
+  const vus = new Set<string>();
+  const extra: Question[] = [];
+  for (let i = 0; i < 10 && extra.length < chrono; i++) {
+    const q = depuisBanque(questionChronologie(), 'histoire', false);
+    if (!vus.has(q.enonce)) (vus.add(q.enonce), extra.push(q));
+  }
+  return melanger([...tirer(QUESTIONS_HISTOIRE, nombre - extra.length, 'histoire'), ...extra]);
+}
+
 export function genererQuizMaf(theme: string, nombre: number): Question[] {
   if (theme === 'socle') return socle(nombre);
   if (theme === 'produits') return tirer(QUESTIONS_PRODUITS, nombre, 'produits');
-  if (theme === 'histoire') return tirer(QUESTIONS_HISTOIRE, nombre, 'histoire');
+  if (theme === 'histoire') return histoire(nombre);
   // Tout le programme : un tiers de chaque partie.
   const n = Math.ceil(nombre / 3);
-  return melanger([...socle(n), ...tirer(QUESTIONS_PRODUITS, n, 'produits'), ...tirer(QUESTIONS_HISTOIRE, n, 'histoire')]).slice(0, nombre);
+  return melanger([...socle(n), ...tirer(QUESTIONS_PRODUITS, n, 'produits'), ...histoire(n)]).slice(0, nombre);
 }
 
 export const TAILLE_BANQUE = {

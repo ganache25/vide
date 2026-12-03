@@ -8,7 +8,8 @@ import { OUTILS, VERRERIE_DETAIL } from '../data/materiel';
 import { BANQUE_HISTOIRE, BANQUE_PRODUITS, LIENS_SUJETS, NOMS_SUJETS, type QuestionMaf } from '../data/quizMaf';
 import { BANQUE_SOCLE, PLUS_HISTOIRE, PLUS_PRODUITS } from '../data/quizMafPlus';
 import { categorieDe } from './calc';
-import { LIB_CATEGORIE, LIB_METHODE, LIB_TYPE, VERRES, type Fiche } from '../data/types';
+import { LIB_CATEGORIE, LIB_GLACE, LIB_METHODE, LIB_TYPE, VERRES, type Fiche } from '../data/types';
+import { GENERE_ABF, GENERE_FRISE, questionChronologie } from './quizGenere';
 
 export type Theme = 'tout' | 'socle' | 'iba' | 'produits' | 'materiel' | 'culture' | 'histoire' | 'lexique';
 
@@ -63,6 +64,7 @@ function avecRubrique(q: Question, rubrique: string): Question {
   return q.choix.some((c) => c.toLowerCase().includes(r)) ? q : { ...q, rubrique };
 }
 
+const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const min = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 // ───────────── Socle ─────────────
@@ -81,19 +83,6 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
     bonne: c.verre,
     choix: choix(c.verre, VERRES.slice(0, 10)),
   }),
-  (c, pool) => {
-    const principal = [...c.ingredients]
-      .filter((i) => i.unite === 'ml' && i.qte != null && i.tav >= 15)
-      .sort((a, b) => (b.qte ?? 0) - (a.qte ?? 0))[0];
-    if (!principal?.qte) return null;
-    const q = principal.qte;
-    const leurres = [q - 20, q - 10, q - 5, q + 5, q + 10, q + 20].filter((v) => v > 0).map((v) => `${v} ml`);
-    return {
-      enonce: `Quelle quantité de « ${min(principal.nom)} » dans le ${c.nom} ?`,
-      bonne: `${q} ml`,
-      choix: choix(`${q} ml`, leurres),
-    };
-  },
   (c, pool) => ({
     enonce: `Quel cocktail du socle se compose de : ${c.ingredients.map((i) => min(i.nom)).join(', ')} ?`,
     bonne: c.nom,
@@ -151,13 +140,81 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
       [-12, -7, 7, 12, 18].map((d) => (c.tavOfficiel ?? 0) + d).filter((v) => v > 0 && v <= 45).map((v) => `${v} %`),
     ),
   },
+  // Ingrédient intrus : trois ingrédients du cocktail et un qui n'y figure pas.
+  (c, pool) => {
+    const dans = new Set(c.ingredients.map((i) => i.nom.toLowerCase()));
+    if (dans.size < 3) return null;
+    const ailleurs = pool.flatMap((x) => x.ingredients.map((i) => i.nom)).filter((n) => !dans.has(n.toLowerCase()));
+    if (!ailleurs.length) return null;
+    const intrus = ailleurs[hasard(ailleurs.length)];
+    return {
+      enonce: `Quel ingrédient n’entre PAS dans la recette du ${c.nom} ?`,
+      bonne: intrus,
+      choix: melanger([intrus, ...melanger([...new Set(c.ingredients.map((i) => i.nom))]).slice(0, 3)]),
+    };
+  },
+  // Un ingrédient de la recette parmi des ingrédients d'autres cocktails.
+  (c, pool) => {
+    const dans = new Set(c.ingredients.map((i) => i.nom.toLowerCase()));
+    const bon = c.ingredients[hasard(c.ingredients.length)].nom;
+    const autres = pool.flatMap((x) => x.ingredients.map((i) => i.nom)).filter((n) => !dans.has(n.toLowerCase()));
+    return { enonce: `Lequel de ces ingrédients entre dans la recette du ${c.nom} ?`, bonne: bon, choix: choix(bon, autres) };
+  },
+  // Dose de n'importe quel ingrédient mesuré en ml.
+  (c) => {
+    const mesures = c.ingredients.filter((i) => i.unite === 'ml' && i.qte);
+    if (!mesures.length) return null;
+    const i = mesures[hasard(mesures.length)];
+    const q = i.qte!;
+    const pas = q <= 20 ? 5 : 10;
+    const leurres = [q - 2 * pas, q - pas, q + pas, q + 2 * pas, q + 3 * pas].filter((v) => v > 0).map((v) => `${v} ml`);
+    return { enonce: `Dans le ${c.nom}, quelle dose de « ${min(i.nom)} » ?`, bonne: `${q} ml`, choix: choix(`${q} ml`, leurres) };
+  },
+  // Garniture → cocktail, seulement si la garniture est propre à ce cocktail.
+  (c, pool) =>
+    c.garniture && pool.filter((x) => x.garniture === c.garniture).length === 1
+      ? { enonce: `Quel cocktail se garnit de : ${min(c.garniture)} ?`, bonne: c.nom, choix: choix(c.nom, pool.map((x) => x.nom)) }
+      : null,
+  // Historique → cocktail, si le texte ne cite pas le nom.
+  (c, pool) => {
+    if (!c.historique) return null;
+    const mots = c.nom.toLowerCase().split(/[\s'’-]+/).filter((m) => m.length >= 4);
+    const h = c.historique.toLowerCase();
+    if (!mots.length || mots.some((m) => h.includes(m))) return null;
+    const texte = c.historique.length > 230 ? c.historique.slice(0, c.historique.lastIndexOf(' ', 230)) + '…' : c.historique;
+    return { enonce: `À quel cocktail se rapporte cet historique ? « ${texte} »`, bonne: c.nom, choix: choix(c.nom, pool.map((x) => x.nom)) };
+  },
+  (c, pool) => ({
+    enonce: `Quels descripteurs donne-t-on au ${c.nom} ?`,
+    bonne: c.descripteurs,
+    choix: choix(c.descripteurs, pool.map((x) => x.descripteurs)),
+  }),
+  (c) => ({ enonce: `Comment sert-on le ${c.nom} ?`, bonne: LIB_GLACE[c.glace], choix: Object.values(LIB_GLACE) }),
+  // Comparaison de TAV publiés.
+  (c, pool) => {
+    const avec = melanger(pool.filter((x) => x.tavOfficiel != null));
+    const tire: Fiche[] = [];
+    for (const x of avec) if (tire.length < 4 && !tire.some((t) => t.tavOfficiel === x.tavOfficiel)) tire.push(x);
+    if (tire.length < 4) return null;
+    const fort = Math.random() < 0.5;
+    const bon = [...tire].sort((a, b) => (fort ? b.tavOfficiel! - a.tavOfficiel! : a.tavOfficiel! - b.tavOfficiel!))[0];
+    return {
+      enonce: fort ? 'Lequel de ces cocktails a le TAV publié le plus élevé ?' : 'Lequel de ces cocktails a le TAV publié le plus faible ?',
+      bonne: bon.nom,
+      choix: melanger(tire.map((t) => t.nom)),
+      explication: tire.map((t) => `${t.nom} : ${t.tavOfficiel} %`).join(' ; '),
+    };
+  },
 ];
 
 export function questionSocle(liste: Fiche[] = COCKTAILS, theme: 'socle' | 'iba' = 'socle'): Question {
   const c = liste[hasard(liste.length)];
   for (const g of melanger(GEN_SOCLE)) {
     const q = g(c, liste);
-    if (q && q.choix.length >= 2) return avecRubrique({ ...q, theme, sujet: c.nom, lien: `/cocktail/${c.id}` }, c.nom);
+    if (!q || q.choix.length < 2) continue;
+    const res = { ...q, theme, sujet: c.nom, lien: `/cocktail/${c.id}` };
+    // Le nom n'est affiché que pour les questions qui portent sur ce cocktail.
+    return q.enonce.includes(c.nom) ? avecRubrique(res, c.nom) : res;
   }
   return avecRubrique({ ...GEN_SOCLE[0](c, liste)!, theme, sujet: c.nom, lien: `/cocktail/${c.id}` }, c.nom);
 }
@@ -403,18 +460,68 @@ function questionLexique(): Question {
 
 // Banques rédigées d'après les documents de référence (socle, fiches ABF, histoire du cocktail).
 export const QUESTIONS_SOCLE = BANQUE_SOCLE;
-export const QUESTIONS_PRODUITS = [...BANQUE_PRODUITS, ...PLUS_PRODUITS];
-export const QUESTIONS_HISTOIRE = [...BANQUE_HISTOIRE, ...PLUS_HISTOIRE];
+export const QUESTIONS_PRODUITS = [...BANQUE_PRODUITS, ...PLUS_PRODUITS, ...GENERE_ABF];
+export const QUESTIONS_HISTOIRE = [...BANQUE_HISTOIRE, ...PLUS_HISTOIRE, ...GENERE_FRISE];
 
-export function depuisBanque(x: QuestionMaf, theme: string): Question {
+// Leurres supplémentaires : pour une réponse chiffrée (« 4 ans », « 1756 », « 37,5 % vol. »…), on ajoute
+// les réponses de même forme posées sur le même sujet, pour que les choix changent d'une partie à l'autre.
+const UNITES = /^(%|% vol\.|ans?|mois|semaines?|jours|heures|litres?|cl|kg|tonnes|g par litre|°C|°|mètres|hectares|bouteilles)$/;
+function forme(r: string): string | null {
+  const pre = r.match(/^(En|Vers|Environ|Le|Jusqu’à|Plus de|Moins de|Au moins|Entre) (.*)$/);
+  const p = pre ? `${pre[1]} ` : '';
+  const reste = pre ? pre[2] : r;
+  if (/^\d{4}$/.test(reste)) return `${p}année`;
+  const m = reste.match(/^(\d[\d\s,.]*)\s*(.+)$/);
+  return m && UNITES.test(m[2]) ? p + m[2] : null;
+}
+const POOLS = new Map<string, Set<string>>();
+for (const x of [...QUESTIONS_SOCLE, ...QUESTIONS_PRODUITS, ...QUESTIONS_HISTOIRE])
+  for (const r of [x.bonne, ...x.faux]) {
+    const f = forme(r);
+    if (!f) continue;
+    const cle = `${x.sujet}|${f}`;
+    if (!POOLS.has(cle)) POOLS.set(cle, new Set());
+    POOLS.get(cle)!.add(r);
+  }
+
+function leurres(x: QuestionMaf): string[] {
+  const f = forme(x.bonne);
+  const extra = f ? [...(POOLS.get(`${x.sujet}|${f}`) ?? [])] : [];
+  return [...new Set([...x.faux, ...extra])].filter((r) => r !== x.bonne);
+}
+
+const VRAI = 'Vrai';
+const FAUX = 'Faux';
+
+export function depuisBanque(x: QuestionMaf, theme: string, vraiFaux = Math.random() < 0.15): Question {
   const nom = x.sujet === 'histoire' || x.sujet === 'socle' ? undefined : NOMS_SUJETS[x.sujet];
+  // Sujet affiché, sauf s'il apparaît dans la bonne réponse et la trahirait.
+  const rubrique = nom && (vraiFaux || !x.bonne.toLowerCase().includes(nom.toLowerCase())) ? nom : undefined;
+  // Les questions générées commencent par « Cognac : … » : inutile si la rubrique l'affiche déjà.
+  const enonce = rubrique ? maj(x.enonce.replace(new RegExp(`^${rubrique} (:|—) `), '')) : x.enonce;
+  if (vraiFaux) {
+    // Variante « vrai ou faux » : une réponse est proposée, juste une fois sur deux.
+    const juste = Math.random() < 0.5;
+    const autres = leurres(x);
+    const proposee = juste ? x.bonne : autres[hasard(autres.length)];
+    return {
+      rubrique,
+      theme,
+      enonce: `${enonce}\nRéponse proposée : « ${proposee} ». Vrai ou faux ?`,
+      bonne: juste ? VRAI : FAUX,
+      choix: [VRAI, FAUX],
+      sujet: NOMS_SUJETS[x.sujet] ?? x.sujet,
+      lien: LIENS_SUJETS[x.sujet] ?? '',
+      source: x.source,
+      explication: [`Bonne réponse : ${x.bonne}.`, x.explication].filter(Boolean).join(' '),
+    };
+  }
   return {
-    // Sujet affiché, sauf s'il apparaît dans la bonne réponse et la trahirait.
-    rubrique: nom && !x.bonne.toLowerCase().includes(nom.toLowerCase()) ? nom : undefined,
+    rubrique,
     theme,
-    enonce: x.enonce,
+    enonce,
     bonne: x.bonne,
-    choix: melanger([x.bonne, ...melanger(x.faux).slice(0, 3)]),
+    choix: melanger([x.bonne, ...melanger(leurres(x)).slice(0, 3)]),
     sujet: NOMS_SUJETS[x.sujet] ?? x.sujet,
     lien: LIENS_SUJETS[x.sujet] ?? '',
     source: x.source,
@@ -431,7 +538,7 @@ const PAR_THEME: Record<Exclude<Theme, 'tout'>, () => Question> = {
   produits: () => (Math.random() < 0.5 ? questionProduits() : piocher(QUESTIONS_PRODUITS, 'produits')),
   materiel: questionMateriel,
   culture: questionCulture,
-  histoire: () => piocher(QUESTIONS_HISTOIRE, 'histoire'),
+  histoire: () => (Math.random() < 0.12 ? depuisBanque(questionChronologie(), 'histoire', false) : piocher(QUESTIONS_HISTOIRE, 'histoire')),
   lexique: questionLexique,
 };
 
