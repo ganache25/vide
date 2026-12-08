@@ -7,6 +7,7 @@ import { MAISONS } from '../data/maisons';
 import { OUTILS, VERRERIE_DETAIL } from '../data/materiel';
 import { BANQUE_HISTOIRE, BANQUE_PRODUITS, LIENS_SUJETS, NOMS_SUJETS, type QuestionMaf } from '../data/quizMaf';
 import { BANQUE_SOCLE, PLUS_HISTOIRE, PLUS_PRODUITS } from '../data/quizMafPlus';
+import { PLUS_CIBLE } from '../data/quizMafCible';
 import { categorieDe } from './calc';
 import { LIB_CATEGORIE, LIB_GLACE, LIB_METHODE, LIB_TYPE, VERRES, type Fiche } from '../data/types';
 import { GENERE_ABF, GENERE_FRISE, questionChronologie } from './quizGenere';
@@ -460,7 +461,7 @@ function questionLexique(): Question {
 
 // Banques rédigées d'après les documents de référence (socle, fiches ABF, histoire du cocktail).
 export const QUESTIONS_SOCLE = BANQUE_SOCLE;
-export const QUESTIONS_PRODUITS = [...BANQUE_PRODUITS, ...PLUS_PRODUITS, ...GENERE_ABF];
+export const QUESTIONS_PRODUITS = [...BANQUE_PRODUITS, ...PLUS_PRODUITS, ...PLUS_CIBLE, ...GENERE_ABF];
 export const QUESTIONS_HISTOIRE = [...BANQUE_HISTOIRE, ...PLUS_HISTOIRE, ...GENERE_FRISE];
 
 // Leurres supplémentaires : pour une réponse chiffrée (« 4 ans », « 1756 », « 37,5 % vol. »…), on ajoute
