@@ -2,10 +2,12 @@
 //   - les 36 cocktails du Socle des cocktails de référence (recettes, verres, méthodes, garnitures, TAV publiés) ;
 //   - le dossier « Culture produits » (fiches ABF), via la banque de questions de data/quizMaf ;
 //   - le dossier « Histoire du cocktail », via la même banque.
+// Seul le thème « Marques partenaires », à part, s'appuie sur des sources publiques (annexe 1 du sujet).
 
 import { COCKTAILS } from '../data/cocktails';
 import type { QuestionMaf } from '../data/quizMaf';
 import { questionChronologie } from './quizGenere';
+import { QUESTIONS_PARTENAIRES } from './quizPartenaires';
 import { depuisBanque, melanger, questionSocle, QUESTIONS_HISTOIRE, QUESTIONS_PRODUITS, QUESTIONS_SOCLE, type Question } from './quiz';
 
 export const THEMES_MAF = [
@@ -13,6 +15,7 @@ export const THEMES_MAF = [
   { v: 'socle', l: 'Socle' },
   { v: 'produits', l: 'Produits' },
   { v: 'histoire', l: 'Histoire' },
+  { v: 'partenaires', l: 'Marques partenaires' },
 ];
 
 function tirer(banque: QuestionMaf[], nombre: number, theme: string): Question[] {
@@ -51,7 +54,8 @@ export function genererQuizMaf(theme: string, nombre: number): Question[] {
   if (theme === 'socle') return socle(nombre);
   if (theme === 'produits') return tirer(QUESTIONS_PRODUITS, nombre, 'produits');
   if (theme === 'histoire') return histoire(nombre);
-  // Tout le programme : un tiers de chaque partie.
+  if (theme === 'partenaires') return tirer(QUESTIONS_PARTENAIRES, nombre, 'partenaires');
+  // Tout le programme : un tiers de chaque partie des dossiers (les partenaires restent un thème à part).
   const n = Math.ceil(nombre / 3);
   return melanger([...socle(n), ...tirer(QUESTIONS_PRODUITS, n, 'produits'), ...histoire(n)]).slice(0, nombre);
 }
@@ -61,4 +65,5 @@ export const TAILLE_BANQUE = {
   socleBanque: QUESTIONS_SOCLE.length,
   produits: QUESTIONS_PRODUITS.length,
   histoire: QUESTIONS_HISTOIRE.length,
+  partenaires: QUESTIONS_PARTENAIRES.length,
 };

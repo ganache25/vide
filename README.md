@@ -21,6 +21,8 @@ cocktails de référence et connaissance des alcools.
     agrumes, sucres, café, herbes et épices, œuf, sans alcool) avec frise, élaboration, arômes, dégustation,
     régions, lecture d'étiquette, conservation, idées reçues et classiques associés ; neuf articles.
   - *Culture bar* : frise du cocktail, grandes époques, figures, bars mythiques, livres, brigade, service.
+  - *Partenaires MAF 2027* : les 22 sociétés de l'annexe 1 du concours (histoire, dates clés, marques),
+    d'après leurs sites, Wikipédia et la presse professionnelle (`src/data/partenaires.ts`).
   - *Matériel de bar* : 21 outils et 20 verres illustrés, usage et conseils.
   - *Guide du socle* : bonnes pratiques, familles, méthodes, calcul du TAV, lexique.
 - **Quiz MAF Barman 2027** : quiz séparé limité au programme — les 36 cocktails du socle (une vingtaine de
@@ -29,7 +31,8 @@ cocktails de référence et connaissance des alcools.
   (`src/data/quizMaf.ts`, `src/data/quizMafPlus.ts`, et `src/lib/quizGenere.ts` qui tire étapes, tableaux,
   définitions et dates des fiches ABF et de la frise). Les leurres changent à chaque partie, certaines
   questions passent en vrai ou faux, des questions de chronologie sont tirées au hasard ; chaque correction
-  cite sa source.
+  cite sa source. Un thème à part, « Marques partenaires » (243 questions, `src/lib/quizPartenaires.ts`),
+  interroge sur les sociétés partenaires ; il n'entre pas dans « Tout le programme ».
 - **Outils** : quiz général (socle, IBA, produits, matériel, culture bar, histoire, lexique ; 10 à 50 questions),
   qui reprend aussi les banques du quiz MAF, mercuriale
   personnelle, calculateur de coût d'une dose et convertisseur de volumes.

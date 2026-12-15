@@ -8,6 +8,8 @@
 // fin de Prohibition, date du Cosmopolitan, date du Gin Tonic, ville du Ritz) ne font l'objet d'aucune question.
 // Les mauvaises réponses proposées sont, autant que possible, d'autres valeurs tirées des mêmes documents.
 
+import { PARTENAIRES } from './partenaires';
+
 export type QuestionMaf = {
   /** Produit concerné (identifiant de fiche) ou « histoire ». */
   sujet: string;
@@ -45,6 +47,8 @@ export const NOMS_SUJETS: Record<string, string> = {
   sodas: 'Sodas',
   histoire: 'Histoire du cocktail',
   socle: 'Socle des cocktails de référence',
+  partenaires: 'Partenaires MAF 2027',
+  ...Object.fromEntries(PARTENAIRES.map((p) => [p.id, p.nom])),
 };
 
 /** Fiche de l'application où relire le produit. */
@@ -64,6 +68,8 @@ export const LIENS_SUJETS: Record<string, string> = {
   cafe: '/alcool/cafe',
   sodas: '/alcool/sodas',
   socle: '/guide',
+  partenaires: '/partenaires',
+  ...Object.fromEntries(PARTENAIRES.map((p) => [p.id, '/partenaires'])),
 };
 
 const ABF = (p: string) => `Fiche ABF ${p}`;

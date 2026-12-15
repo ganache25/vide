@@ -37,6 +37,7 @@ export default function RootLayout() {
         <Stack.Screen name="article/[id]" options={{ title: '' }} />
         <Stack.Screen name="produits" options={{ title: '' }} />
         <Stack.Screen name="culture-bar" options={{ title: '' }} />
+        <Stack.Screen name="partenaires" options={{ title: '' }} />
         <Stack.Screen name="materiel" options={{ title: '' }} />
         <Stack.Screen name="credits" options={{ title: '' }} />
         <Stack.Screen name="guide" options={{ title: '' }} />
