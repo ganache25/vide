@@ -79,7 +79,7 @@ export function lemonTwist(g, x, y, s, col = '#E9C02C') {
 
 // Rocks (old-fashioned) glass with ice and a half orange slice. cx, baseY: bottom centre; W top width; H height.
 export function rocks(g, cx, baseY, W, H, o = {}) {
-  const { color = '#B3122C', core = '#FF6A4D', level = .72, ice = true, orange = true, orangeDY = 0, liqA = .93 } = o;
+  const { color = '#B3122C', core = '#FF6A4D', level = .72, ice = true, orange = true, orangeDY = 0, liqA = .93, iceDY = 0 } = o;
   const top = baseY - H, wB = W * .44, wT = W * .5, ry = W * .075, heavy = H * .16;
   const L = (y) => lerp(wB, wT, (baseY - y) / H); // half-width at height y
   g.save(); g.translate(cx, baseY + ry * .5); g.scale(1, .2); glow(g, 0, 0, W * .8, '#000000', .75); g.restore();
@@ -91,7 +91,7 @@ export function rocks(g, cx, baseY, W, H, o = {}) {
   const lp = toPath([[cx - L(ly) * inner, ly], [cx + L(ly) * inner, ly], [cx + L(floorY) * inner, floorY], ...ell(cx, floorY, L(floorY) * inner, ry * .8, 0, Math.PI, 24), [cx - L(floorY) * inner, floorY]], true);
   if (orange) orangeHalf(g, cx - W * .06, ly + W * .02 + orangeDY, W * .3, -.18 + orangeDY * .002);
   if (level > .01) liquid(g, lp, [cx - W / 2, ly, cx + W / 2, floorY], color, { core, alpha: liqA });
-  if (ice) for (const [dx, dy, s, r] of [[-.17, -.02, .26, .3], [.15, .05, .24, -.25], [.02, .22, .22, .12]]) iceCube(g, cx + dx * W, ly + dy * W, s * W, r, color);
+  if (ice) [[-.17, -.02, .26, .3], [.15, .05, .24, -.25], [.02, .22, .22, .12]].forEach(([dx, dy, s, r], i) => iceCube(g, cx + dx * W, Math.min(ly, floorY - W * .12) + dy * W + iceDY * (1 + .35 * i), s * W, r + iceDY * .0008 * (i - 1), color));
   // liquid surface
   if (level > .01) {
   g.save(); g.globalAlpha = .55; g.fillStyle = mix(color, core, .5); g.fill(toPath(ell(cx, ly, L(ly) * inner, ry * .9), true)); g.restore();

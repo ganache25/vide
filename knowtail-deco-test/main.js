@@ -6,7 +6,7 @@ applyPalette(Q.get('pal') || 'knowtail');
 const mods = {};
 let film = null;
 if (!Q.has('scene')) {
-  film = await import('./film.js');
+  film = await import('./' + (Q.get('film') || 'film2') + '.js');
   window.EV = film.events(); window.DUR = film.DUR; window.TEXTS = film.texts;
 }
 window.render = async t => {

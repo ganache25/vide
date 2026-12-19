@@ -1,0 +1,100 @@
+[
+ {
+  "id": "a",
+  "text": "Un tiers de gin. Un tiers de vermouth rouge. Un tiers de bitter.",
+  "say": "Un tiers de djinne. Un tiers de vermoutte rouge. Un tiers de bitteur.",
+  "voice": "ff_siwis",
+  "speed": 0.95,
+  "lang": "fr-fr"
+ },
+ {
+  "id": "b1",
+  "text": "Le Negroni tient en trois gestes… mais son histoire, elle, a pris des années.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr"
+ },
+ {
+  "id": "c1",
+  "text": "À la fin des années 1920, à Paris, plusieurs recettes circulent, chacune à sa façon.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr"
+ },
+ {
+  "id": "c2",
+  "text": "Il faudra attendre 1947 pour que la recette et son nom soient publiés pour la première fois, en Italie.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr"
+ },
+ {
+  "id": "d1",
+  "text": "Sa catégorie : short drink. Trois fois trente millilitres, quatre-vingt-dix au total, sous la barre des dix centilitres.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr",
+  "say": "Sa catégorie : chortt drinnk. Trois fois trente millilitres, quatre-vingt-dix au total, sous la barre des dix centilitres."
+ },
+ {
+  "id": "d2",
+  "text": "Son type : before dinner. Un apéritif, plus ou moins amer, à servir avant le repas.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr",
+  "say": "Son type : bifor dinneur. Un apéritif, plus ou moins amère, à servir avant le repas."
+ },
+ {
+  "id": "d3",
+  "text": "Sa verrerie : le Rocks. Un verre bas et large, pour les short drinks servis sur glace.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr",
+  "say": "Sa verrerie : le roque. Un verre bas et large, pour les chortt drinnks servis sur glace."
+ },
+ {
+  "id": "e1",
+  "text": "Sa technique : le direct. On mire le verre, on le remplit de glace, et on le rafraîchit à la cuillère de bar.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr"
+ },
+ {
+  "id": "e2",
+  "text": "On égoutte, on complète de glace si besoin, on verse les ingrédients… et on mélange.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr"
+ },
+ {
+  "id": "e3",
+  "text": "Une demi-tranche d’orange pour finir.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr"
+ },
+ {
+  "id": "f1",
+  "text": "Son équilibre : trois parts égales. La force du gin, la rondeur du vermouth, l’amertume du bitter.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr",
+  "say": "Son équilibre : trois parts égales. La force du djinne, la rondeur du vermoutte, l’amertume du bitteur."
+ },
+ {
+  "id": "f2",
+  "text": "Le résultat : un cocktail puissant, vineux et amer, à vingt-six pour cent d’alcool.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr",
+  "say": "Le résultat : un cocktail puissant, vineux et amère, à vingt-six pour cent d’alcool."
+ },
+ {
+  "id": "g1",
+  "text": "Knowtail. L’atelier du barman.",
+  "voice": "ff_siwis",
+  "speed": 1.0,
+  "lang": "fr-fr",
+  "say": "Nôtéïle. L’atelier du barman."
+ }
+]

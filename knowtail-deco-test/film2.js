@@ -1,0 +1,615 @@
+// Knowtail Deco · "Le Negroni", long cut (1080×1920, 24 fps, 76 s).
+// Act 1 (0–24.6 s): three thirds, Paris 1920, Italy 1947. Act 2 (25–70 s): category, type, glassware, technique, balance.
+// Times are film seconds. The voice-over is 13 separate lines (voix2/*.wav) placed at voix2/starts.json;
+// each beat below sits on a word of those lines (voix2/words_padded.json, offset −0.6 s for the padding).
+import * as D from './engine/deco.js';
+import * as T from './engine/type.js';
+import * as B from './engine/bulbs.js';
+import { K, ground } from './knowtail.js';
+import { coupe, rocks } from './glass.js';
+const { C, seg, ss, eo, eio, ei, back, lerp, clamp, mix, rgba, TAU } = D;
+
+export const W = 1080, H = 1920, DUR = 76.0;
+const CX = W / 2;
+
+// ---------- subtitles (film time): one card = one line of text ----------
+export const SUBS = [
+  [3.62, 4.75, 'Un tiers de gin.'],
+  [4.86, 6.20, 'Un tiers de vermouth rouge.'],
+  [6.46, 7.60, 'Un tiers de bitter.'],
+  [8.10, 9.60, 'Le Negroni tient en trois gestes…'],
+  [9.68, 10.76, 'mais son histoire, elle,'],
+  [10.96, 11.95, 'a pris des années.'],
+  [12.30, 13.90, 'À la fin des années 1920,'],
+  [14.00, 14.70, 'à Paris,'],
+  [14.76, 16.20, 'plusieurs recettes circulent,'],
+  [16.28, 17.50, 'chacune à sa façon.'],
+  [17.70, 19.90, 'Il faudra attendre 1947'],
+  [20.04, 21.80, 'pour que la recette et son nom'],
+  [21.86, 23.40, 'soient publiés pour la première fois,'],
+  [23.48, 24.35, 'en Italie.'],
+  [25.40, 27.45, 'Sa catégorie : short drink.'],
+  [27.60, 28.98, 'Trois fois trente millilitres,'],
+  [29.04, 30.24, 'quatre-vingt-dix au total,'],
+  [30.32, 32.35, 'sous la barre des dix centilitres.'],
+  [32.90, 34.55, 'Son type : before dinner.'],
+  [34.66, 36.40, 'Un apéritif, plus ou moins amer,'],
+  [36.46, 37.95, 'à servir avant le repas.'],
+  [38.50, 39.90, 'Sa verrerie : le Rocks.'],
+  [39.98, 40.98, 'Un verre bas et large,'],
+  [41.06, 42.10, 'pour les short drinks'],
+  [42.16, 43.40, 'servis sur glace.'],
+  [44.00, 45.62, 'Sa technique : le direct.'],
+  [45.70, 46.66, 'On mire le verre,'],
+  [46.76, 47.66, 'on le remplit de glace,'],
+  [47.74, 48.90, 'et on le rafraîchit'],
+  [48.94, 50.10, 'à la cuillère de bar.'],
+  [50.40, 51.20, 'On égoutte,'],
+  [51.26, 52.90, 'on complète de glace si besoin,'],
+  [53.00, 54.22, 'on verse les ingrédients…'],
+  [54.28, 55.05, 'et on mélange.'],
+  [55.30, 57.35, 'Une demi-tranche d’orange pour finir.'],
+  [58.10, 60.20, 'Son équilibre : trois parts égales.'],
+  [60.28, 61.55, 'La force du gin,'],
+  [61.62, 62.76, 'la rondeur du vermouth,'],
+  [62.80, 63.95, 'l’amertume du bitter.'],
+  [64.40, 65.80, 'Le résultat : un cocktail'],
+  [65.86, 67.42, 'puissant, vineux et amer,'],
+  [67.48, 68.90, 'à vingt-six pour cent d’alcool.'],
+];
+
+// ---------- act 1 beats ----------
+const POUR = [[4.20, 4.90], [5.40, 6.25], [6.95, 7.45]];           // gin, vermouth, bitter
+const POUR_COL = ['#BFD8D2', '#8E1B2E', '#B3122C'];
+const DOORS_A = [10.45, 11.75];
+const PARIS = [14.36, 14.44, 14.50, 14.56, 14.62];
+const GLASSES3 = [15.45, 15.95, 16.55];
+const MATCH = 17.75, LAND = 18.95;
+// ---------- act 2 beats ----------
+const SC = [25.0, 32.7, 38.3, 43.8, 57.8, 70.3];                    // category | type | glassware | technique | balance | ident
+const CLOSE = [69.95, 70.45];                                       // leaves close back on the ident
+const NEEDLE = [28.02, 28.50, 29.04], LIMIT = 31.38;                // 3 × 30 ml → 90 ml, under the 10 cl bar
+const CLOCK = [33.30, 34.60], APERO = 34.78;
+const BAS = 40.40, LARGE = 40.68, CAP = 41.00, ICE_G = 42.20;
+// technique: one medallion per step of the app's method (counted light)
+const STEP = [45.84, 48.36, 50.62, 53.10, 54.38, 56.28];
+const STEP_LBL = ['MIRER · GLACER', 'RAFRAÎCHIR', 'ÉGOUTTER · COMPLÉTER', 'VERSER', 'MÉLANGER', 'GARNIR'];
+const ICE_T = 46.88, TOPUP = 51.70;
+const STIR = [[48.30, 50.05], [54.30, 55.40]];
+const POUR2 = [[53.10, 53.42], [53.50, 53.84], [53.92, 54.26]];
+const ORANGE2 = 56.10;
+// balance
+const WEDGE = [59.14, 59.30, 59.46], ROLE = [60.48, 61.74, 62.92];
+const ROLE_LBL = ['FORCE', 'RONDEUR', 'AMERTUME'], ING = ['GIN', 'VERMOUTH', 'BITTER'];
+const BLEND = [64.60, 65.70], TASTE = [65.86, 66.36, 66.86], TAV = 67.40;
+const WORD = 71.30, TAG = 72.00, OUT = [74.6, 75.7];
+
+export function events() {
+  const ev = [];
+  ev.push({ t: 0.0, type: 'jingle' }, { t: 1.15, type: 'ting' });
+  ev.push({ t: 3.05, type: 'doors_open' });
+  POUR.forEach(([a, b], i) => ev.push({ t: a, type: 'pour', dur: b - a, i }, { t: a + .02, type: 'bulb', i, note: ['F5', 'A5', 'C6'][i], v: .32 }));
+  ev.push({ t: 4.0, type: 'ice' });
+  ev.push({ t: 8.55, type: 'orange' }, { t: 7.4, type: 'title' });
+  ev.push({ t: DOORS_A[0], type: 'doors_close' }, { t: DOORS_A[1] - .45, type: 'doors_open' });
+  ev.push({ t: 12.95, type: 'badge' });
+  PARIS.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['F5', 'G5', 'A5', 'C6', 'D6'][i], v: .5 }));
+  GLASSES3.forEach((t, i) => ev.push({ t, type: 'glass_set', i }));
+  ev.push({ t: MATCH, type: 'whoosh' }, { t: LAND, type: 'land' });
+  ev.push({ t: 19.6, type: 'reveal' }, { t: 22.3, type: 'sheen' });
+  // act 2
+  ev.push({ t: 24.45, type: 'doors_close' }, { t: SC[0], type: 'doors_open' });
+  for (const b of SC.slice(1, 5)) ev.push({ t: b - .35, type: 'doors_close' }, { t: b + .05, type: 'doors_open' }, { t: b - .4, type: 'fill', i: SC.indexOf(b) });
+  ev.push({ t: 25.6, type: 'title' });
+  NEEDLE.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['C5', 'F5', 'A5'][i], v: .4 }));
+  ev.push({ t: LIMIT, type: 'limit' });
+  ev.push({ t: CLOCK[0], type: 'clock', dur: CLOCK[1] - CLOCK[0] }, { t: CLOCK[1], type: 'chime' }, { t: APERO, type: 'sheen' });
+  ev.push({ t: 38.45, type: 'glass_set', i: 1 }, { t: BAS, type: 'draw' }, { t: LARGE, type: 'draw' }, { t: CAP, type: 'sheen' }, { t: ICE_G, type: 'ice_drop' });
+  STEP.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['C5', 'D5', 'F5', 'G5', 'A5', 'C6'][i], v: .42, step: true }));
+  ev.push({ t: ICE_T, type: 'ice_drop' }, { t: TOPUP, type: 'ice' }, { t: STEP[2] + .1, type: 'drain' });
+  STIR.forEach(([a, b]) => ev.push({ t: a, type: 'stir', dur: b - a }));
+  POUR2.forEach(([a, b], i) => ev.push({ t: a, type: 'pour', dur: b - a, i }));
+  ev.push({ t: ORANGE2 + .22, type: 'orange' });
+  WEDGE.forEach((t, i) => ev.push({ t, type: 'wedge', i }));
+  ROLE.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['A5', 'C6', 'E6'][i], v: .38 }));
+  ev.push({ t: BLEND[0], type: 'blend' }, { t: TAV, type: 'tav' });
+  ev.push({ t: CLOSE[0], type: 'doors_close' }, { t: 70.45, type: 'jingle_end' }, { t: OUT[0], type: 'lights_out' });
+  return ev.sort((a, b) => a.t - b.t);
+}
+
+// ---------- shared pieces ----------
+function bg(g) { const gr = ground(); D.ground(g, W, H, { top: gr.top, bot: gr.bot, vig: .5 }); }
+function plainText(g, txt, x, y, { size, font, weight = '', color, track = 0, alpha = 1, shadow = true }) {
+  if (alpha <= 0) return;
+  g.save(); g.globalAlpha *= alpha; g.font = `${weight} ${size}px ${font}`.trim(); if ('letterSpacing' in g) g.letterSpacing = `${track}px`;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  if (shadow) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(txt, x + track / 2 + size * .02, y + size * .04); }
+  g.fillStyle = color; g.fillText(txt, x + track / 2, y); g.restore();
+}
+function zoom(g, cx, cy, s) { g.translate(cx, cy); g.scale(s, s); g.translate(-cx, -cy); }
+const off = {};
+function layer(key) {
+  if (!off[key]) { const c = document.createElement('canvas'); c.width = W; c.height = H; off[key] = c; }
+  const c = off[key], h = c.getContext('2d'); h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, W, H); return [c, h];
+}
+
+// ---------- 1 · the Knowtail ident ----------
+// k: 0..1 build (draw-on); the same layout every time (STYLE.md §4)
+function ident(g, t, k, { wordHit = 0, tagHit = 0, outro = 0 } = {}) {
+  bg(g);
+  const cy = 980, dy = 80;
+  D.sunburst(g, CX, cy, { rays: 64, r0: 260, r1: 1500, mode: 'wedges', colorA: rgba(C.gold1, .07 * ss(seg(k, .1, .5))) });
+  D.sunburst(g, CX, cy, { rays: 48, r0: 300, r1: 300 + 220 * eo(seg(k, .25, .6)), mode: 'lines', w: 1.4, alpha: .55 });
+  D.archFrame(g, CX, 1090 + dy, 560, 760, { rings: 2, gap: 14, steps: 3, crown: 'round', burst: false, part: ss(seg(k, .05, .45)), fill: k > .4 ? rgba(C.ink, .6 * ss(seg(k, .4, .55))) : null });
+  const ga = ss(seg(k, .2, .42));
+  if (ga > 0) {
+    g.save(); g.globalAlpha *= ga; g.translate(0, (1 - ga) * 30);
+    coupe(g, CX, 700 + dy, 190, { color: K.coupe, level: .84 * eio(seg(k, .3, .62)), t, zest: k > .58 });
+    g.restore();
+  }
+  const yW = 1270 + dy, wa = ss(seg(k, .55, .72));
+  plainText(g, 'Knowtail', CX, yW + (1 - wa) * 40, { size: 150, font: 'DMSerif', color: mix(K.bg, '#ffffff', wordHit * .5), alpha: wa });
+  if (wordHit > 0) D.glow(g, CX, yW - 50, 420, C.glowCol, .18 * wordHit);
+  const rl = eo(seg(k, .68, .8));
+  if (rl > 0) D.gline(g, [[CX - 66 * rl, yW + 64], [CX + 66 * rl, yW + 64]], { w: 4, sheen: lerp(-.2, 1.2, seg(k, .7, 1)) });
+  const ta = ss(seg(k, .74, .9));
+  plainText(g, 'L’ATELIER DU BARMAN', CX, yW + 150, { size: 38, font: 'Josefin', weight: 600, color: mix(K.rose, '#ffffff', tagHit * .5), track: 12, alpha: ta });
+  const fo = back(seg(k, .82, 1));
+  if (fo > 0) {
+    D.fan(g, CX - 390, yW + 137, 22 * fo, { a0: Math.PI / 2, a1: Math.PI * 1.5, ribs: 5, fill: C.gold1, ring: .3 });
+    D.fan(g, CX + 390, yW + 137, 22 * fo, { a0: -Math.PI / 2, a1: Math.PI / 2, ribs: 5, fill: C.gold1, ring: .3 });
+  }
+  const sp = seg(k, .86, 1); if (sp > 0 && sp < 1) D.sparkle(g, CX + 205, 690, 34 * Math.sin(sp * Math.PI));
+  if (outro > 0) {
+    g.save(); g.font = '400 24px Josefin'; g.textAlign = 'center'; g.fillStyle = rgba(K.rose, .85 * outro);
+    g.fillText('L’abus d’alcool est dangereux pour la santé,', CX, 1640); g.fillText('à consommer avec modération.', CX, 1674); g.restore();
+  }
+  D.vignette(g, W, H, .35);
+}
+
+// two leaves split along the centre axis: `k` 0 = shut, 1 = fully open; the leaves carry `src`
+function splitLeaves(g, src, k) {
+  const o = eio(k) * (W / 2 + 40);
+  for (const s of [-1, 1]) {
+    g.save(); g.beginPath(); g.rect(s < 0 ? -o : W / 2 + o, 0, W / 2, H); g.clip();
+    g.drawImage(src, s * o, 0); g.restore();
+    const x = s < 0 ? W / 2 - o : W / 2 + o;
+    if (k < 1) D.gline(g, [[x, 0], [x, H]], { w: 2.4, glow: .8 * (1 - k) });
+  }
+  if (k > 0 && k < .5) D.glow(g, W / 2, H / 2, 600, C.glowCol, .25 * (1 - k * 2));
+}
+
+// lacquer door leaves with a fan at the seam: `k` 0 = open (off frame), 1 = shut
+function doorLeaves(g, k) {
+  if (k <= 0) return;
+  const o = eio(k) * W / 2;
+  for (const s of [-1, 1]) {
+    const x0 = s < 0 ? o - W / 2 : W - o, w = W / 2;
+    g.save();
+    const gr = g.createLinearGradient(x0, 0, x0 + w, 0); gr.addColorStop(0, C.panelB); gr.addColorStop(.5, C.panelA); gr.addColorStop(1, C.panelB);
+    g.fillStyle = gr; g.fillRect(x0, 0, w, H);
+    D.gline(g, D.rectPts(x0 + 26, 26, w - 52, H - 52), { w: 2.2 });
+    D.gline(g, D.rectPts(x0 + 40, 40, w - 80, H - 80), { w: 1 });
+    D.chevrons(g, x0 + 60, x0 + w - 60, H * .5 - 520, { n: 4, h: 20, rows: 3, gap: 12 });
+    D.chevrons(g, x0 + 60, x0 + w - 60, H * .5 + 470, { n: 4, h: 20, rows: 3, gap: 12 });
+    g.restore();
+  }
+  const seam = W / 2 - (1 - eio(k)) * W / 2;
+  if (k > .96) {
+    D.fan(g, W / 2, H / 2, 140, { a0: 0, a1: TAU, ribs: 16, fill: C.burgD, ring: .25 });
+    D.gline(g, [[W / 2, 0], [W / 2, H]], { w: 2.6, glow: .5 });
+  }
+}
+
+// ---------- 2 · three thirds ----------
+function thirds(g, t) {
+  bg(g);
+  g.save();
+  zoom(g, CX, 1150, lerp(1.0, 1.07, ss(seg(t, 3.3, 10.5))));
+  D.sunburst(g, CX, 1180, { rays: 72, r0: 0, r1: 1800, mode: 'wedges', colorA: rgba(C.gold1, .06) });
+  D.chevrons(g, 0, W, 1462, { n: 9, h: 18, rows: 2, gap: 14, color: rgba(C.gold1, .35) });
+  D.archFrame(g, CX, 1440, 820, 1160, { rings: 3, gap: 14, steps: 3, crown: 'round', fill: rgba(C.ink, .7) });
+  D.gline(g, [[CX - 330, 1350], [CX + 330, 1350]], { w: 3 }); D.gline(g, [[CX - 300, 1362], [CX + 300, 1362]], { w: 1.2 });
+  // level and colour by pours
+  let lvl = 0, col = POUR_COL[0];
+  POUR.forEach(([a, b], i) => {
+    const p = ss(seg(t, a, b)); lvl += p / 3;
+    if (p > 0) col = i === 0 ? POUR_COL[0] : mix(i === 1 ? POUR_COL[0] : POUR_COL[1], POUR_COL[i], p);
+  });
+  lvl = lvl * .72 + ss(seg(t, 8.55, 8.9)) * .02;
+  const od = t < 8.4 ? null : (t < 8.62 ? -700 * (1 - ei(seg(t, 8.4, 8.62))) : -16 * Math.sin(seg(t, 8.62, 9.0) * Math.PI) * (1 - seg(t, 8.62, 9.0)));
+  // the pour: a stream from above in the liquid's colour
+  POUR.forEach(([a, b], i) => {
+    if (t < a - .05 || t > b + .1) return;
+    const top = 640, bot = 1330 - 400 * .16 - (1330 - 400 * .16 - 930) * lvl;
+    const w = 14 * ss(seg(t, a - .05, a + .08)) * (1 - ss(seg(t, b - .06, b + .1)));
+    const y0 = top + (bot - top) * ss(seg(t, b - .05, b + .1));
+    g.save(); const gr = g.createLinearGradient(0, y0, 0, bot);
+    const c = POUR_COL[i] === POUR_COL[0] ? '#EDE8DA' : POUR_COL[i];
+    gr.addColorStop(0, rgba(c, .0)); gr.addColorStop(.25, rgba(c, .95)); gr.addColorStop(1, rgba(c, .95));
+    g.fillStyle = gr; g.fillRect(CX - 40 - w / 2, y0, w, bot - y0); g.restore();
+    D.glow(g, CX - 40, bot, 80, c, .25);
+  });
+  const lift = ss(seg(t, 3.4, 4.0));
+  g.save(); g.globalAlpha *= lift; g.translate(0, (1 - lift) * 40);
+  rocks(g, CX, 1330, 430, 400, { color: col, core: col === POUR_COL[0] ? '#FFFFFF' : '#FF6A4D', level: lvl, orange: od !== null, orangeDY: od ?? 0, liqA: col === POUR_COL[0] ? .3 : lerp(.45, .93, ss(seg(t, POUR[1][0], POUR[1][0] + .4))) });
+  g.restore();
+  // the graduation: three bulbs that light one per pour (counted light)
+  ['30', '60', '90'].forEach((ml, i) => {
+    const y = 1210 - i * 92, on = t >= POUR[i][0] ? (t < POUR[i][0] + .18 ? 1.6 - (t - POUR[i][0]) / .18 * .6 : 1) : 0;
+    const x = CX + 300;
+    D.gline(g, [[x - 28, y], [x - 10, y]], { w: 1.6, alpha: lift });
+    g.save(); g.globalAlpha *= lift;
+    if (on > 0) D.glow(g, x + 10, y, 46, C.bulb, .45 * Math.min(1, on));
+    g.beginPath(); g.arc(x + 10, y, 11, 0, TAU); g.fillStyle = on > 0 ? mix(C.bulb, '#ffffff', clamp(on - 1, 0, .6)) : '#2a1a12'; g.fill();
+    g.strokeStyle = C.gold2; g.lineWidth = 2; g.stroke(); g.restore();
+    T.goldText(g, ml, x + 64, y + 13, { size: 36, font: 'Italiana', alpha: lift * (on > 0 ? 1 : .45), shadow: false });
+  });
+  T.goldText(g, 'ml', CX + 364, 1270, { size: 26, font: 'Josefin', weight: 600, alpha: lift * .7, shadow: false });
+  if (od !== null && t > 8.6 && t < 8.95) D.sparkle(g, CX - 90, 965, 30 * Math.sin(seg(t, 8.6, 8.95) * Math.PI));
+  g.restore();
+  T.titleBar(g, 'Negroni', CX, 300, { p: seg(t, 7.35, 8.55), size: 112, track: 2, sheen: .45, wings: false, pad: 70 });
+}
+
+// ---------- 3 · Paris, the 1920s ----------
+function skyline(g, base, a) {
+  // generic stepped towers and mansard roofs, airbrushed, no real building
+  const rows = [
+    { y: base, k: .55, col: '#2A0E1C', seed: 3 },
+    { y: base + 40, k: .8, col: '#3A1426', seed: 9 },
+  ];
+  for (const r of rows) {
+    let x = -20, i = 0;
+    while (x < W + 20) {
+      const w = 130 + 110 * D.hash(i * 7.3 + r.seed), h = (180 + 360 * D.hash(i * 3.1 + r.seed)) * r.k;
+      const steps = 1 + Math.floor(D.hash(i * 5.7 + r.seed) * 3);
+      const pts = [[x, r.y]];
+      for (let s = 0; s < steps; s++) { const yy = r.y - h * (1 - s * .18), inset = w * .12 * s; pts.push([x + inset, yy], [x + inset + w * .12, yy]); }
+      for (let s = steps - 1; s >= 0; s--) { const yy = r.y - h * (1 - s * .18), inset = w * .12 * s; pts.push([x + w - inset - w * .12, yy], [x + w - inset, yy]); }
+      pts.push([x + w, r.y]);
+      D.airbrush(g, pts, { base: r.col, dir: -2.3, rim: 1.4, alpha: a });
+      D.gline(g, pts, { w: 1, alpha: .5 * a });
+      // lit windows
+      for (let k = 0; k < 6; k++) {
+        if (D.hash(i * 11 + k + r.seed) < .55) continue;
+        const wx = x + w * (.25 + .5 * D.hash(i * 13 + k)), wy = r.y - h * (.15 + .6 * D.hash(i * 17 + k));
+        g.save(); g.globalAlpha *= a * .85; g.fillStyle = C.bulb; g.fillRect(wx, wy, 6, 10); g.restore();
+      }
+      x += w + 6; i++;
+    }
+  }
+}
+let PSIGN = null;
+function paris(g, t) {
+  bg(g);
+  const tilt = ss(seg(t, 14.9, 15.6)) * 260;     // the camera tilts down from the sign to the bar
+  g.save(); g.translate(0, -tilt);
+  D.sunburst(g, CX, 1080, { rays: 60, r0: 0, r1: 1700, mode: 'wedges', colorA: rgba(C.emerald, .10) });
+  // night sky toward deep emerald near the horizon (STYLE.md §2)
+  const sky = g.createLinearGradient(0, 600, 0, 1180); sky.addColorStop(0, rgba(C.emeraldD, 0)); sky.addColorStop(1, rgba(C.emeraldD, .55)); g.fillStyle = sky; g.fillRect(0, 600, W, 600);
+  skyline(g, 1180, ss(seg(t, 11.2, 12.2)));
+  // the sign PARIS, letter by letter
+  PSIGN = PSIGN || B.buildSign('PARIS', { size: 230, spacing: 19 });
+  const s = 820 / PSIGN.w;
+  B.drawSign(g, PSIGN, CX - PSIGN.w * s / 2, 210, s, { lit: B.litSequence(t, PARIS, { chaseFrom: 15.4, chaseSpeed: 12 }) });
+  // the year badge of the decade
+  const bp = seg(t, 12.85, 13.6);
+  if (bp > 0) T.yearBadge(g, '1920', CX, 640, 92, { p: bp });
+  // the bar, three recipes, each its own way
+  D.gline(g, [[60, 1490], [W - 60, 1490]], { w: 3 }); D.gline(g, [[90, 1504], [W - 90, 1504]], { w: 1.2 });
+  D.fishScale(g, 60, 1510, W - 120, 220, 26, { stroke: rgba(C.gold1, .25), fillA: C.panelB, fillB: C.panelA });
+  const glasses = [
+    (x, k) => coupe(g, x, 1300, 105, { color: '#C23A2E', level: .8 * k, zest: k > .9, bubbles: 0 }),
+    (x, k) => rocks(g, x, 1480, 220, 205, { color: '#9C1830', level: .7 * k, orange: false, ice: true }),
+    (x, k) => coupe(g, x, 1300, 105, { color: '#D2562E', level: .8 * k, zest: false, bubbles: 0 }),
+  ];
+  [CX - 300, CX, CX + 300].forEach((x, i) => {
+    const a = GLASSES3[i], k = back(seg(t, a, a + .35), 1.2);
+    if (k <= 0) return;
+    g.save(); g.globalAlpha *= clamp(k); g.translate(0, (1 - clamp(k)) * -120);
+    if (k > .2) D.glow(g, x, 1380, 160, C.glowCol, .12);
+    glasses[i](x, clamp(seg(t, a + .15, a + .6)));
+    g.restore();
+    if (t > a && t < a + .3) D.sparkle(g, x + 70, 1270, 22 * Math.sin(seg(t, a, a + .3) * Math.PI));
+  });
+  g.restore();
+  // match cut: the badge grows into the dial
+  const m = seg(t, MATCH - .4, MATCH);
+  if (m > 0) { g.save(); g.globalAlpha = ss(m); g.fillStyle = C.ink; g.fillRect(0, 0, W, H); g.restore(); }
+}
+
+// ---------- 4 · 1920 → 1947, then the Negroni ----------
+function years(g, t) {
+  bg(g);
+  const k = seg(t, MATCH, LAND), yr = Math.round(lerp(1920, 1947, eio(k)));
+  const pull = ss(seg(t, 19.45, 20.3));            // pull back from the dial to the bar
+  const dialA = 1 - ss(seg(pull, 0, .45)), sceneA = ss(seg(pull, .4, 1));
+  if (dialA > 0) {
+    g.save(); g.globalAlpha *= dialA; zoom(g, CX, 900, lerp(1.25, 1.0, eo(seg(t, MATCH, MATCH + .8))) * lerp(1, .5, pull));
+    D.sunburst(g, CX, 900, { rays: 56, r0: 380, r1: 1300, mode: 'lines', w: 1.4, alpha: .5 });
+    T.clockFace(g, CX, 900, 330, { h: lerp(0, 9, eio(k)), m: lerp(0, 27 * 60, eio(k)) % 60, roman: true, lit: t > LAND ? 1 - seg(t, LAND, LAND + .6) : 0 });
+    const hit = t > LAND ? 1 - seg(t, LAND, LAND + .35) : 0;
+    if (hit > 0) D.glow(g, CX, 1420, 360, C.glowCol, .35 * hit);
+    T.decoDigits(g, String(yr), CX, 1440, 150 * (1 + .06 * hit));
+    g.restore();
+  }
+  if (sceneA > 0) {
+    g.save(); g.globalAlpha *= sceneA;
+    D.sunburst(g, CX, 1180, { rays: 72, r0: 0, r1: 1800, mode: 'wedges', colorA: rgba(C.gold1, .06) });
+    D.chevrons(g, 0, W, 1462, { n: 9, h: 18, rows: 2, gap: 14, color: rgba(C.gold1, .35) });
+    D.archFrame(g, CX, 1440, 820, 1160, { rings: 3, gap: 14, steps: 3, crown: 'round', fill: rgba(C.ink, .7), part: ss(seg(t, 19.5, 20.6)) });
+    D.gline(g, [[CX - 330, 1350], [CX + 330, 1350]], { w: 3 }); D.gline(g, [[CX - 300, 1362], [CX + 300, 1362]], { w: 1.2 });
+    T.yearBadge(g, '1947', CX, 560, 84, { p: seg(t, 19.8, 20.6) });
+    rocks(g, CX, 1330, 430, 400, { color: '#B3122C', core: '#FF6A4D', level: .74 });
+    D.sparkle(g, CX + 205, 935, 26 * ss(seg(t, 20.4, 20.8)));
+    g.restore();
+    T.titleBar(g, 'Negroni', CX, 300, { p: seg(t, 19.6, 21.0), size: 112, track: 2, sub: 'ITALIE · 1947', subSize: 28, sheen: lerp(-.2, 1.2, seg(t, 22.2, 22.9)), wings: false, pad: 70 });
+  }
+}
+
+// =====================================================================================
+// ACT 2 · the card of the cocktail, one chapter per door
+// =====================================================================================
+function stage(g, { tint = C.gold1, a = .06 } = {}) {
+  bg(g);
+  D.sunburst(g, CX, 980, { rays: 72, r0: 0, r1: 1800, mode: 'wedges', colorA: rgba(tint, a) });
+  D.chevrons(g, 0, W, 1530, { n: 9, h: 18, rows: 2, gap: 14, color: rgba(C.gold1, .22) });
+}
+function chapter(g, t, text, sub, t0) {
+  T.titleBar(g, text, CX, 300, { p: seg(t, t0, t0 + 1.3), size: 100, track: 2, sub, subSize: 28, sheen: .45, wings: false, pad: 64 });
+}
+function goldWord(g, txt, x, y, size, a, font = 'Italiana', align = 'center') { if (a > 0) T.goldText(g, txt, x, y, { size, font, alpha: a, track: 2, align }); }
+const flash = (t, a, d = .5) => (t >= a && t < a + d ? 1 - (t - a) / d : 0);
+
+// a gold bar spoon: twisted stem, flat disc at the foot, small fan at the top
+function barSpoon(g, x0, y0, x1, y1, a = 1) {
+  if (a <= 0) return;
+  g.save(); g.globalAlpha *= a;
+  const n = 40, pts = [], tw = [];
+  for (let i = 0; i <= n; i++) { const f = i / n; pts.push([lerp(x0, x1, f), lerp(y0, y1, f)]); }
+  D.gline(g, pts, { w: 7, sheen: .5 });
+  for (let i = 1; i < n; i += 2) { const [x, y] = pts[i]; tw.push([[x - 5, y - 3], [x + 5, y + 3]]); }
+  for (const s of tw) D.gline(g, s, { w: 1.4, alpha: .8 });
+  g.beginPath(); g.ellipse(x1, y1 + 8, 22, 9, Math.atan2(y1 - y0, x1 - x0) - Math.PI / 2, 0, TAU); g.fillStyle = D.goldFlat(g, x1, y1 + 8, 22); g.fill();
+  D.fan(g, x0, y0, 20, { a0: Math.PI, a1: TAU, ribs: 5, fill: C.gold1, ring: .3 });
+  g.restore();
+}
+
+// a pour from above into a glass (stream in the liquid's colour)
+function stream(g, t, pours, x, top, bot) {
+  pours.forEach(([a, b], i) => {
+    if (t < a - .05 || t > b + .1) return;
+    const w = 13 * ss(seg(t, a - .05, a + .06)) * (1 - ss(seg(t, b - .05, b + .08)));
+    const y0 = top + (bot - top) * ss(seg(t, b - .04, b + .08));
+    const c = i === 0 ? '#EDE8DA' : POUR_COL[i];
+    g.save(); const gr = g.createLinearGradient(0, y0, 0, bot);
+    gr.addColorStop(0, rgba(c, 0)); gr.addColorStop(.25, rgba(c, .95)); gr.addColorStop(1, rgba(c, .95));
+    g.fillStyle = gr; g.fillRect(x - w / 2, y0, w, bot - y0); g.restore();
+    D.glow(g, x, bot, 80, c, .25);
+  });
+}
+function pourState(t, pours, full = .72) {
+  let lvl = 0, col = POUR_COL[0];
+  pours.forEach(([a, b], i) => {
+    const p = ss(seg(t, a, b)); lvl += p / 3;
+    if (p > 0) col = i === 0 ? POUR_COL[0] : mix(i === 1 ? POUR_COL[0] : POUR_COL[1], POUR_COL[i], p);
+  });
+  const liqA = col === POUR_COL[0] ? .3 : lerp(.45, .93, ss(seg(t, pours[1][0], pours[1][0] + .4)));
+  return { lvl: lvl * full, col, liqA, core: col === POUR_COL[0] ? '#FFFFFF' : '#FF6A4D' };
+}
+
+// ---------- 5 · category: short drink, under the 10 cl bar ----------
+function category(g, t) {
+  stage(g);
+  const cy = 1010, r = 370, inA = ss(seg(t, 25.1, 25.8));
+  g.save(); g.globalAlpha *= inA; g.translate(0, (1 - inA) * 40);
+  let v = 0; NEEDLE.forEach((n, i) => { v = lerp(v, (i + 1) * 3 / 20, back(seg(t, n - .04, n + .3), 2.2)); });
+  const lim = t > LIMIT ? 1 : 0, lf = flash(t, LIMIT, .7);
+  T.dial(g, CX, cy, r, v, { labels: ['0', '5', '10', '15', '20'], lit: Math.max(...NEEDLE.map(n => flash(t, n, .35))) });
+  // the 10 cl bar: straight up, lights rose when the voice says it
+  const up = [[CX, cy - r * 1.18], [CX, cy - r * 1.42]];
+  if (lim) D.glow(g, CX, cy - r * 1.3, 120, '#ff6a6a', .25 + .4 * lf);
+  D.gline(g, up, { w: 5, color: lim ? mix('#E8566B', '#ffffff', lf * .5) : rgba(C.gold1, .5) });
+  const la = ss(seg(t, 29.6, 30.0));
+  if (la > 0) T.goldText(g, '10 cl', CX + 118, cy - r * 1.27, { size: 40, font: 'Josefin', weight: 600, alpha: la, shadow: false });
+  // three bulbs outside the arc at 3, 6 and 9 cl (counted light)
+  NEEDLE.forEach((n, i) => {
+    const a = Math.PI + Math.PI * (.04 + .92 * (i + 1) * 3 / 20), x = CX + Math.cos(a) * r * 1.27, y = cy + Math.sin(a) * r * 1.27;
+    const on = t >= n, f = flash(t, n, .3);
+    if (on) D.glow(g, x, y, 50, C.bulb, .5);
+    g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fillStyle = on ? mix(C.bulb, '#ffffff', f * .6) : '#2a1a12'; g.fill();
+    g.strokeStyle = C.gold2; g.lineWidth = 2; g.stroke();
+  });
+  plainText(g, 'CENTILITRES', CX, cy + 92, { size: 26, font: 'Josefin', weight: 600, color: K.rose, track: 8, alpha: .8, shadow: false });
+  g.restore();
+  const dp = back(seg(t, NEEDLE[2] - .02, NEEDLE[2] + .4));
+  if (dp > 0) {
+    g.save(); g.globalAlpha *= clamp(dp); g.translate(CX, 1330); g.scale(dp, dp); g.translate(-CX, -1330);
+    T.decoDigits(g, '90', CX - 50, 1330, 110);
+    T.goldText(g, 'ml', CX + 95, 1330, { size: 54, font: 'Josefin', weight: 600, shadow: false });
+    g.restore();
+  }
+  chapter(g, t, 'Short drink', 'CATÉGORIE', 25.55);
+}
+
+// ---------- 6 · type: before dinner ----------
+function type(g, t) {
+  stage(g, { tint: C.emerald, a: .1 });
+  const cy = 950, r = 285, inA = ss(seg(t, 32.8, 33.4));
+  g.save(); g.globalAlpha *= inA;
+  D.sunburst(g, CX, cy, { rays: 48, r0: r * 1.25, r1: r * 1.25 + 260 * eo(seg(t, 32.8, 33.8)), mode: 'lines', w: 1.4, alpha: .5 });
+  const k = eio(seg(t, CLOCK[0], CLOCK[1]));
+  T.clockFace(g, CX, cy, r, { h: lerp(0, 7, k), m: lerp(0, 420, k) % 60, roman: true, lit: flash(t, CLOCK[1], .8) });
+  g.restore();
+  goldWord(g, 'Apéritif', CX, 1420, 96, ss(seg(t, APERO - .05, APERO + .35)));
+  plainText(g, 'AVANT LE REPAS', CX, 1488, { size: 32, font: 'Josefin', weight: 600, color: K.rose, track: 10, alpha: ss(seg(t, APERO + .3, APERO + .7)) });
+  chapter(g, t, 'Before dinner', 'TYPE', 33.0);
+}
+
+// ---------- 7 · glassware: the Rocks ----------
+function bracket(g, a, b, p, tick = 16, vertical = true) {
+  if (p <= 0) return;
+  const pts = [a, [lerp(a[0], b[0], p), lerp(a[1], b[1], p)]];
+  D.gline(g, pts, { w: 2.2, glow: .3 });
+  const tk = ([x, y]) => vertical ? [[x - tick, y], [x + tick, y]] : [[x, y - tick], [x, y + tick]];
+  D.gline(g, tk(a), { w: 2.2 }); if (p >= 1) D.gline(g, tk(b), { w: 2.2 });
+}
+function glassware(g, t) {
+  stage(g);
+  const baseY = 1300, GW = 480, GH = 440, top = baseY - GH, lift = ss(seg(t, 38.4, 39.0));
+  D.gline(g, [[CX - 360, baseY + 30], [CX + 360, baseY + 30]], { w: 3, alpha: lift }); D.gline(g, [[CX - 330, baseY + 42], [CX + 330, baseY + 42]], { w: 1.2, alpha: lift });
+  const iceOn = t >= ICE_G, iceDY = iceOn ? -640 * (1 - ei(seg(t, ICE_G, ICE_G + .28))) - 18 * Math.sin(Math.PI * seg(t, ICE_G + .28, ICE_G + .5)) : 0;
+  g.save(); g.globalAlpha *= lift; g.translate(0, (1 - lift) * 40);
+  rocks(g, CX, baseY, GW, GH, { color: '#BFD8D2', level: 0, ice: iceOn, iceDY, orange: false });
+  g.restore();
+  if (iceOn && t < ICE_G + .6) D.sparkle(g, CX + 150, top + 40, 26 * Math.sin(seg(t, ICE_G + .25, ICE_G + .6) * Math.PI));
+  // engraved dimensions: low, then wide
+  const hb = eo(seg(t, BAS - .1, BAS + .4)), wb = eo(seg(t, LARGE - .1, LARGE + .4));
+  bracket(g, [CX - 300, baseY], [CX - 300, top], hb);
+  plainText(g, 'BAS', CX - 372, (baseY + top) / 2 + 12, { size: 34, font: 'Josefin', weight: 600, color: K.rose, track: 6, alpha: ss(seg(t, BAS, BAS + .3)) });
+  bracket(g, [CX - GW / 2, top - 60], [CX + GW / 2, top - 60], wb, 16, false);
+  plainText(g, 'LARGE', CX, top - 88, { size: 34, font: 'Josefin', weight: 600, color: K.rose, track: 6, alpha: ss(seg(t, LARGE, LARGE + .3)) });
+  goldWord(g, '25 – 35 cl', CX, 1450, 84, ss(seg(t, CAP - .05, CAP + .4)));
+  chapter(g, t, 'Rocks', 'VERRERIE', 38.6);
+}
+
+// ---------- 8 · technique: the direct, six steps ----------
+function technique(g, t) {
+  stage(g);
+  const baseY = 1200, GW = 430, GH = 400, top = baseY - GH, lift = ss(seg(t, 44.1, 44.8));
+  D.gline(g, [[CX - 330, baseY + 26], [CX + 330, baseY + 26]], { w: 3, alpha: lift }); D.gline(g, [[CX - 300, baseY + 38], [CX + 300, baseY + 38]], { w: 1.2, alpha: lift });
+  // liquid: melt water while chilling, drained, then the three pours
+  const water = .1 * ss(seg(t, 48.6, 50.0)) * (1 - ss(seg(t, STEP[2], STEP[2] + .5)));
+  const ps = pourState(t, POUR2);
+  const lvl = Math.max(water, ps.lvl + ss(seg(t, ORANGE2 + .2, ORANGE2 + .5)) * .02);
+  const col = ps.lvl > 0 ? ps.col : '#BFD8D2', liqA = ps.lvl > 0 ? ps.liqA : .3;
+  const iceOn = t >= ICE_T - .05;
+  const iceDY = iceOn ? -650 * (1 - ei(seg(t, ICE_T - .05, ICE_T + .22))) - 36 * Math.sin(Math.PI * seg(t, TOPUP, TOPUP + .3)) : 0;
+  const od = t < ORANGE2 ? null : (t < ORANGE2 + .22 ? -700 * (1 - ei(seg(t, ORANGE2, ORANGE2 + .22))) : -16 * Math.sin(seg(t, ORANGE2 + .22, ORANGE2 + .6) * Math.PI));
+  const tilt = -.13 * Math.sin(Math.PI * seg(t, STEP[2] - .05, STEP[2] + .8));
+  // the spoon goes in before the glass, so the crystal and the liquid sit over it
+  STIR.forEach(([a, b]) => {
+    const sa = ss(seg(t, a - .1, a + .15)) * (1 - ss(seg(t, b - .15, b + .1)));
+    if (sa <= 0) return;
+    const o = 30 * Math.sin(TAU * 2.1 * t), dip = (1 - sa) * -180;
+    barSpoon(g, CX + 95 + o * .3, 560 + dip, CX + 25 + o, baseY - 70 + dip, sa);
+  });
+  g.save(); g.globalAlpha *= lift; g.translate(0, (1 - lift) * 40);
+  g.translate(CX, baseY); g.rotate(tilt); g.translate(-CX, -baseY);
+  rocks(g, CX, baseY, GW, GH, { color: col, core: ps.lvl > 0 ? ps.core : '#FFFFFF', level: lvl, ice: iceOn, iceDY, orange: od !== null, orangeDY: od ?? 0, liqA });
+  g.restore();
+  stream(g, t, POUR2, CX - 40, 620, baseY - GH * .16 - (baseY - GH * .16 - top) * lvl);
+  // step 1, "on mire le verre": a light passes across the crystal
+  const m = seg(t, STEP[0] - .05, STEP[0] + .7);
+  if (m > 0 && m < 1) { D.glow(g, lerp(CX - 230, CX + 230, ss(m)), baseY - GH * .5, 140, '#fff6e0', .3 * Math.sin(m * Math.PI)); D.sparkle(g, lerp(CX - 200, CX + 200, ss(m)), top + 10, 24 * Math.sin(m * Math.PI)); }
+  if (t > TOPUP && t < TOPUP + .35) D.sparkle(g, CX - 120, top + 60, 22 * Math.sin(seg(t, TOPUP, TOPUP + .35) * Math.PI));
+  if (od !== null && t > ORANGE2 + .2 && t < ORANGE2 + .55) D.sparkle(g, CX - 90, top + 120, 30 * Math.sin(seg(t, ORANGE2 + .2, ORANGE2 + .55) * Math.PI));
+  // six medallions, one per step
+  let cur = -1;
+  STEP.forEach((s, i) => {
+    const on = t >= s; if (on) cur = i;
+    const x = CX + (i - 2.5) * 162, ma = lift * (on ? 1 : .32);
+    T.floorMedallion(g, String(i + 1), x, 1400, 46, { alpha: ma, lit: flash(t, s, .6) + (on ? .25 : 0) });
+  });
+  if (cur >= 0) plainText(g, STEP_LBL[cur], CX, 1500, { size: 32, font: 'Josefin', weight: 600, color: K.rose, track: 8, alpha: ss(seg(t, STEP[cur], STEP[cur] + .25)) });
+  chapter(g, t, 'Le direct', 'TECHNIQUE', 44.1);
+}
+
+// ---------- 9 · balance: three equal parts ----------
+function balance(g, t) {
+  stage(g);
+  const cy = 930, R = 255, b = ss(seg(t, BLEND[0], BLEND[1])), rot = .9 * ss(seg(t, BLEND[0], 68.8));
+  const inA = ss(seg(t, 57.9, 58.5));
+  g.save(); g.globalAlpha *= inA;
+  D.sunburst(g, CX, cy, { rays: 60, r0: R * 1.08, r1: R * 1.08 + 200 * eo(seg(t, 58.0, 59.0)), mode: 'lines', w: 1.3, alpha: .45 });
+  D.gline(g, D.arcPts(CX, cy, R + 14, 0, TAU, 96), { w: 2.2 });
+  for (let i = 0; i < 3; i++) {
+    const p = eio(seg(t, WEDGE[i] - .05, WEDGE[i] + .35)); if (p <= 0) continue;
+    const a0 = -Math.PI / 2 + i * TAU / 3 + rot, a1 = a0 + TAU / 3 * p, am = (a0 + a0 + TAU / 3) / 2;
+    const pop = 22 * Math.sin(Math.PI * seg(t, ROLE[i], ROLE[i] + .7)) * (1 - b);
+    const ox = Math.cos(am) * pop, oy = Math.sin(am) * pop;
+    const pts = [[CX + ox, cy + oy], ...D.arcPts(CX + ox, cy + oy, R, a0, a1, 40), [CX + ox, cy + oy]];
+    const c = mix(i === 0 ? '#9CCFBF' : POUR_COL[i], '#B3122C', b), al = i === 0 ? lerp(.55, .93, b) : .93;
+    g.save(); g.globalAlpha *= al;
+    const gr = g.createRadialGradient(CX - R * .2, cy - R * .3, 0, CX, cy, R * 1.1);
+    gr.addColorStop(0, mix(c, i === 0 ? '#E8FFF6' : '#FF6A4D', .35)); gr.addColorStop(1, mix(c, '#000000', .45));
+    g.fillStyle = gr; g.fill(D.toPath(pts, true)); g.restore();
+    D.gline(g, pts, { w: 2.2, alpha: 1 - b * .75, closed: true });
+    if (t >= ROLE[i] && b < 1) D.glow(g, CX + Math.cos(am) * R * .6, cy + Math.sin(am) * R * .6, 160, C.glowCol, .25 * flash(t, ROLE[i], .8) * (1 - b));
+    const ia = ss(seg(t, WEDGE[i] + .2, WEDGE[i] + .5)) * (1 - b);
+    plainText(g, ING[i], CX + ox + Math.cos(am) * R * .58, cy + oy + Math.sin(am) * R * .58 + 12, { size: 32, font: 'Josefin', weight: 600, color: C.ivory, track: 4, alpha: ia });
+    const ra = ss(seg(t, ROLE[i] - .05, ROLE[i] + .3)) * (1 - ss(seg(t, BLEND[1] - .1, BLEND[1] + .3)));
+    const dx = Math.cos(am), side = Math.abs(dx) > .3, rr = side ? R + 40 : R + 105;
+    goldWord(g, ROLE_LBL[i], CX + dx * rr, cy + Math.sin(am) * rr + 18 - (side ? 50 : 0), 46, ra, 'Italiana', dx > .3 ? 'left' : dx < -.3 ? 'right' : 'center');
+  }
+  g.restore();
+  // the result: 26 % in the centre, three words below
+  const tp = back(seg(t, TAV - .05, TAV + .4));
+  if (tp > 0) T.floorMedallion(g, '26%', CX, cy, 130 * clamp(tp, 0, 1.2), { sub: 'ALCOOL', lit: flash(t, TAV, .9) + .3 });
+  ['Puissant', 'Vineux', 'Amer'].forEach((w, i) => goldWord(g, w, CX + (i - 1) * 300, 1440, 62, ss(seg(t, TASTE[i] - .05, TASTE[i] + .3))));
+  [-150, 150].forEach((dx, i) => { const a = ss(seg(t, TASTE[i + 1] - .05, TASTE[i + 1] + .3)); if (a > 0) D.sparkle(g, CX + dx, 1422, 8, { glow: .3, alpha: a }); });
+  chapter(g, t, 'Équilibre', 'TROIS PARTS ÉGALES', 58.2);
+}
+
+// ---------- the film ----------
+const ACT2 = [category, type, glassware, technique, balance];
+export function renderFilm(g, t) {
+  if (t < 3.05) { ident(g, t, seg(t, .1, 2.9)); }
+  else if (t < 3.75) {
+    thirds(g, t);
+    const [c, h] = layer('ident'); ident(h, t, 1); splitLeaves(g, c, seg(t, 3.05, 3.75));
+  }
+  else if (t < DOORS_A[0] + .25) { thirds(g, t); doorLeaves(g, seg(t, DOORS_A[0], DOORS_A[0] + .3)); }
+  else if (t < MATCH) { paris(g, t); doorLeaves(g, 1 - seg(t, DOORS_A[1] - .45, DOORS_A[1])); }
+  else if (t < 24.75) { years(g, t); doorLeaves(g, seg(t, 24.45, 24.75)); }
+  else if (t < CLOSE[0]) {
+    let i = 0; while (i < 4 && t >= SC[i + 1]) i++;
+    ACT2[i](g, t);
+    const open = 1 - seg(t, i === 0 ? 25.05 : SC[i] + .05, i === 0 ? 25.5 : SC[i] + .5);
+    const shut = i < 4 ? seg(t, SC[i + 1] - .35, SC[i + 1] - .05) : 0;
+    doorLeaves(g, Math.max(open, shut));
+  }
+  else if (t < CLOSE[1]) {
+    balance(g, t);
+    const [c, h] = layer('ident'); ident(h, t, 1); splitLeaves(g, c, 1 - seg(t, CLOSE[0], CLOSE[1]));
+  } else {
+    ident(g, t, 1, { wordHit: t > WORD ? 1 - seg(t, WORD, WORD + .9) : 0, tagHit: t > TAG ? 1 - seg(t, TAG, TAG + .9) : 0, outro: ss(seg(t, 71.6, 72.2)) });
+    const out = ss(seg(t, OUT[0], OUT[1]));
+    if (out > 0) { g.save(); g.globalAlpha = out * .96; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); D.glow(g, CX, 870, 220 * (1 - out * .6), K.coupe, .5 * out * (1 - seg(t, 75.5, 75.95))); }
+  }
+  for (const [a, b, txt] of SUBS) {
+    if (t < a - .05 || t > b + .25) continue;
+    T.subtitleCard(g, txt, { cx: CX, cy: 1610, size: 42, maxW: 1020, p: seg(t, a - .05, a + .2), out: seg(t, b, b + .25) });
+  }
+}
+
+// on-screen text for readcheck (subtitles are checked from the .srt)
+export function texts(t) {
+  const o = [], on = (id, text, a, b, box, pass = false) => { if (t >= a && t < b) o.push({ id, text, x0: box[0], y0: box[1], x1: box[2], y1: box[3], pass }); };
+  on('word0', 'Knowtail L’ATELIER DU BARMAN', 2.2, 3.05, [200, 1210, 880, 1520], true);
+  on('title1', 'Negroni', 8.37, DOORS_A[0], [300, 230, 780, 370]);
+  on('ml', '30 60 90 ml', 4.3, DOORS_A[0], [820, 1000, 1000, 1280]);
+  on('y1920', '1920', 13.3, MATCH, [440, 540, 640, 740]);
+  on('paris', 'PARIS', 14.7, MATCH, [130, 210, 950, 480]);
+  on('dial', '1947', 18.95, 19.6, [340, 1320, 740, 1470], true);
+  on('title2', 'Negroni ITALIE · 1947', 20.6, 24.45, [300, 200, 780, 400]);
+  on('cat', 'Short drink CATÉGORIE', 26.6, SC[1] - .35, [250, 220, 830, 380]);
+  on('dial2', '0 5 10 15 20 CENTILITRES', 25.8, SC[1] - .35, [180, 640, 900, 1120], true);
+  on('cl10', '10 cl', 29.95, SC[1] - .35, [600, 500, 760, 560]);
+  on('ml90', '90 ml', NEEDLE[2] + .3, SC[1] - .35, [380, 1150, 700, 1350]);
+  on('type', 'Before dinner TYPE', 34.1, SC[2] - .35, [220, 220, 860, 380]);
+  on('apero', 'Apéritif', APERO + .3, SC[2] - .35, [330, 1330, 750, 1440]);
+  on('repas', 'AVANT LE REPAS', APERO + .65, SC[2] - .35, [330, 1455, 750, 1500]);
+  on('rocks', 'Rocks VERRERIE', 39.7, SC[3] - .35, [320, 220, 760, 380]);
+  on('bas', 'BAS LARGE', LARGE + .3, SC[3] - .35, [130, 740, 900, 1120], true);
+  on('cap', '25 – 35 cl', CAP + .4, SC[3] - .35, [320, 1370, 760, 1460]);
+  on('direct', 'Le direct TECHNIQUE', 45.2, SC[4] - .35, [280, 220, 800, 380]);
+  STEP.forEach((s, i) => on('step' + i, STEP_LBL[i], s + .25, i < 5 ? STEP[i + 1] : SC[4] - .35, [200, 1470, 880, 1510], true));   // echoes the voice and the numbered medallions
+  on('equil', 'Équilibre TROIS PARTS ÉGALES', 59.3, CLOSE[0], [280, 220, 800, 380]);
+  ROLE.forEach((s, i) => on('role' + i, ING[i] + ' ' + ROLE_LBL[i], s + .3, BLEND[1], [60, 600, 1020, 1380]));
+  on('taste', 'Puissant Vineux Amer', TASTE[2] + .3, CLOSE[0], [140, 1380, 940, 1460]);
+  on('tav', '26% ALCOOL', TAV + .4, CLOSE[0], [410, 800, 670, 1060]);
+  on('word', 'Knowtail L’ATELIER DU BARMAN', CLOSE[1], DUR, [200, 1210, 880, 1520]);
+  on('health', 'L’abus d’alcool est dangereux pour la santé, à consommer avec modération.', 71.9, DUR, [200, 1615, 880, 1685], true);
+  return o;
+}
