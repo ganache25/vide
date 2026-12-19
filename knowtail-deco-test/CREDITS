@@ -1,0 +1,6 @@
+Knowtail Deco · style test (based on Art Deco from Lemo-Opuscar)
+
+Picture: everything drawn in code (Canvas2D). Brand: the Knowtail app's colours, wordmark and opening screen (this repository).
+engine/: copied from Lemo-Opuscar styles/art-deco/demo/engine (MIT licence, github.com/lemomo-ai/lemo-opuscar), palette and panel colours made settable.
+Fonts (SIL Open Font License 1.1, licence texts in fonts/, fetched by fonts.sh):
+  DM Serif Display — Colophon Foundry; Poiret One — Denis Masharov; Josefin Sans, Italiana — Santiago Orozco; Limelight — Nicole Fally (base comparison only).
