@@ -1,6 +1,6 @@
 # Voix off · « Le Negroni », version longue (1 min 36 s)
 
-Le texte complet, dans l'ordre. Les répliques h1, h2 et h3 (la légende de Florence) sont nouvelles. Dans le film, elles sont lues pour l'instant par une voix de synthèse provisoire, en attendant les fichiers ElevenLabs.
+Le texte complet, dans l'ordre. Les répliques h1, h2 et h3 (la légende de Florence) sont nouvelles. Le film utilise la prise ElevenLabs complète (voix4/).
 
 | # | Début dans le film | Texte |
 |---|---|---|

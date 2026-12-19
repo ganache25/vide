@@ -70,7 +70,7 @@ const SC = [25.0, 32.0, 38.0, 43.95, 57.7, 71.35];                    // categor
 const CLOSE = [71.0, 71.5];                                       // leaves close back on the ident
 const NEEDLE = [27.71, 28.09, 29.09], LIMIT = 30.93;                // 3 × 30 ml → 90 ml, under the 10 cl bar
 const CLOCK = [32.60, 33.56], APERO = 34.54;
-const BAS = 40.85, LARGE = 41.31, CAP = 41.15, ICE_G = 42.75;
+const BAS = 40.85, LARGE = 41.31, CAP = 40.95, ICE_G = 42.75;
 // technique: one medallion per step of the app's method (counted light)
 const STEP = [46.52, 48.80, 50.75, 53.13, 54.51, 56.43];
 const STEP_LBL = ['MIRER · GLACER', 'RAFRAÎCHIR', 'ÉGOUTTER · COMPLÉTER', 'VERSER', 'MÉLANGER', 'GARNIR'];
@@ -538,7 +538,7 @@ function balance(g, t) {
     if (t >= ROLE[i] && b < 1) D.glow(g, CX + Math.cos(am) * R * .6, cy + Math.sin(am) * R * .6, 160, C.glowCol, .25 * flash(t, ROLE[i], .8) * (1 - b));
     const ia = ss(seg(t, WEDGE[i] + .2, WEDGE[i] + .5)) * (1 - b);
     plainText(g, ING[i], CX + ox + Math.cos(am) * R * .58, cy + oy + Math.sin(am) * R * .58 + 12, { size: 32, font: 'Josefin', weight: 600, color: C.ivory, track: 4, alpha: ia });
-    const ra = ss(seg(t, ROLE[i] - .05, ROLE[i] + .3)) * (1 - ss(seg(t, BLEND[1] - .1, BLEND[1] + .3)));
+    const ra = ss(seg(t, ROLE[i] - .05, ROLE[i] + .3)) * (1 - ss(seg(t, BLEND[1], BLEND[1] + .3)));
     const dx = Math.cos(am), side = Math.abs(dx) > .3, rr = side ? R + 40 : R + 105;
     goldWord(g, ROLE_LBL[i], CX + dx * rr, cy + Math.sin(am) * rr + 18 - (side ? 50 : 0), 46, ra, 'Italiana', dx > .3 ? 'left' : dx < -.3 ? 'right' : 'center');
   }
@@ -602,7 +602,7 @@ function texts0(t) {
   on('direct', 'Le direct TECHNIQUE', 45.3, SC[4] - .35, [280, 220, 800, 380]);
   STEP.forEach((s, i) => on('step' + i, STEP_LBL[i], s + .25, i < 5 ? STEP[i + 1] : SC[4] - .35, [200, 1470, 880, 1510], true));   // echoes the voice and the numbered medallions
   on('equil', 'Équilibre TROIS PARTS ÉGALES', 59.3, CLOSE[0], [280, 220, 800, 380]);
-  ROLE.forEach((s, i) => on('role' + i, ING[i] + ' ' + ROLE_LBL[i], s + .3, BLEND[1], [60, 600, 1020, 1380]));
+  ROLE.forEach((s, i) => on('role' + i, ING[i] + ' ' + ROLE_LBL[i], s + .3, BLEND[1] + .1, [60, 600, 1020, 1380]));
   on('taste', 'Puissant Vineux Amer', TASTE[2] + .3, CLOSE[0], [140, 1380, 940, 1460]);
   on('tav', '26% ALCOOL', TAV + .4, CLOSE[0], [410, 800, 670, 1060]);
   on('word', 'Knowtail L’ATELIER DU BARMAN', CLOSE[1], DUR0, [200, 1210, 880, 1520]);
@@ -635,10 +635,10 @@ const FL_SUBS = [
 ];
 const shiftT = t => (t < INS ? t : t + DL);
 const SUB_SPLIT = 13.15;   // the cards of b1 (« …a pris des années ») stay: its voice is not moved, only the lines from c1 on
-export const SUBS = [...SUBS0.filter(s => s[0] < SUB_SPLIT), ...FL_SUBS, ...SUBS0.filter(s => s[0] >= SUB_SPLIT).map(([a, b, x]) => [a + DL, b + DL, x])];
+const SUBS1 = [...SUBS0.filter(s => s[0] < SUB_SPLIT), ...FL_SUBS, ...SUBS0.filter(s => s[0] >= SUB_SPLIT).map(([a, b, x]) => [a + DL, b + DL, x])];
 const FIRENZE_T = [0, 1, 2, 3, 4, 5, 6].map(i => FL.flor + i * .07);
 
-export function events() {
+function events1() {
   const ev = events0().map(e => ({ ...e, t: shiftT(e.t) }));
   ev.push({ t: INS, type: 'insert', d: DL });
   ev.push({ t: INS + .05, type: 'doors_open' }, { t: FL.end - .35, type: 'doors_close' });
@@ -763,16 +763,16 @@ function florence(g, t) {
   doorLeaves(g, Math.max(1 - seg(t, INS + .05, INS + .5), seg(t, FL.end - .35, FL.end - .05)));
 }
 
-export function renderFilm(g, t) {
+function renderFilm1(g, t) {
   if (t >= INS && t < FL.end) florence(g, t);
   else renderMain(g, t < INS ? t : t - DL);
-  for (const [a, b, txt] of SUBS) {
+  for (const [a, b, txt] of SUBS1) {
     if (t < a - .05 || t > b + .25) continue;
     T.subtitleCard(g, txt, { cx: CX, cy: 1610, size: 42, maxW: 1020, p: seg(t, a - .05, a + .2), out: seg(t, b, b + .25) });
   }
 }
 
-export function texts(t) {
+function texts1(t) {
   if (t >= INS && t < FL.end) {
     const o = [], on = (id, text, a, b, box, pass = false) => { if (t >= a && t < b) o.push({ id, text, x0: box[0], y0: box[1], x1: box[2], y1: box[3], pass }); };
     const cut = FL.h2 - .2, endB = FL.end - .35;
@@ -789,3 +789,20 @@ export function texts(t) {
   const o = texts0(t < INS ? t : t - DL);
   return o.map(e => ({ ...e }));
 }
+
+// =====================================================================================
+// THE TIME WARP · the voice is the full ElevenLabs take voix4/vo-elevenlabs.mp3, cut into 16 lines (voix4/starts.json).
+// Everything above is timed on the previous takes; WARP pairs [film time, timeline time] match each word of the new take
+// to the same word there (voix4/warp.json, from Whisper), so every beat lands on its word of the new voice.
+// =====================================================================================
+const WARP = [[0.0,0.0],[3.51,3.6],[3.93,4.02],[4.99,5.0],[5.41,5.42],[5.77,5.76],[6.71,6.64],[7.09,7.1],[8.8,8.65],[9.36,9.23],[9.68,9.59],[10.1,10.07],[10.78,10.77],[11.56,11.63],[12.08,12.13],[12.66,12.67],[14.04,13.61],[15.04,15.03],[15.42,15.49],[16.06,16.35],[17.38,17.25],[19.38,19.23],[20.2,20.03],[20.94,20.89],[21.32,21.43],[21.94,22.05],[22.26,22.45],[23.2,23.35],[23.78,23.87],[24.9,24.99],[25.42,25.47],[25.98,25.85],[27.16,27.15],[27.58,27.43],[27.96,27.85],[28.26,28.27],[29.06,29.33],[29.44,29.61],[32.12,32.7],[34.24,34.24],[34.92,34.96],[35.24,35.22],[35.58,35.56],[36.22,36.3],[36.62,36.6],[37.83,37.93],[38.15,38.27],[38.53,38.65],[39.31,39.39],[39.87,39.91],[40.53,40.53],[40.91,40.89],[41.49,41.31],[42.01,41.77],[42.59,42.33],[42.91,42.63],[43.25,43.01],[44.73,44.87],[45.89,45.97],[46.83,46.91],[47.27,47.29],[48.29,48.29],[48.63,48.55],[49.59,49.55],[49.93,49.81],[50.29,50.13],[51.64,51.4],[52.54,52.56],[53.58,53.54],[54.52,54.52],[54.92,54.92],[55.44,55.44],[55.82,55.8],[56.22,56.22],[57.62,57.81],[58.66,58.75],[59.58,59.61],[60.06,60.05],[60.52,60.51],[60.9,60.89],[61.3,61.31],[61.82,61.75],[62.14,62.05],[63.3,63.74],[64.52,64.6],[65.52,65.58],[65.92,65.94],[66.6,66.62],[67.1,67.1],[67.52,67.5],[67.84,67.82],[68.54,68.46],[69.0,68.92],[69.75,69.83],[70.49,70.59],[70.97,70.99],[71.37,71.37],[72.21,72.21],[72.57,72.57],[73.23,73.21],[73.63,73.61],[74.79,74.81],[75.25,75.25],[75.63,75.63],[76.01,75.97],[77.52,77.52],[79.62,79.56],[79.96,79.98],[80.7,80.72],[81.22,81.22],[82.12,82.12],[82.6,82.56],[83.96,84.05],[84.82,84.89],[85.14,85.23],[86.28,86.27],[86.62,86.65],[87.54,87.49],[88.12,88.11],[88.44,88.41],[92.41,92.49],[92.89,92.89],[96.2,96.2]];
+function interp(t, a, b) {
+  if (t <= WARP[0][a]) return WARP[0][b] + t - WARP[0][a];
+  for (let i = 1; i < WARP.length; i++) if (t <= WARP[i][a]) { const p = WARP[i - 1], q = WARP[i]; return p[b] + (q[b] - p[b]) * (t - p[a]) / (q[a] - p[a]); }
+  const l = WARP[WARP.length - 1]; return l[b] + t - l[a];
+}
+const M = t => interp(t, 0, 1), Minv = t => interp(t, 1, 0);
+export const SUBS = SUBS1.map(([a, b, x]) => [+Minv(a).toFixed(3), +Minv(b).toFixed(3), x]);
+export function events() { return events1().map(e => ({ ...e, t: Minv(e.t), ...(e.dur ? { dur: Minv(e.t + e.dur) - Minv(e.t) } : {}) })); }
+export function renderFilm(g, t) { renderFilm1(g, M(t)); }
+export function texts(t) { return texts1(M(t)); }

@@ -1,4 +1,4 @@
-# Knowtail Deco · "Le Negroni" long cut · score, foley and mix (voice: voix3, ElevenLabs). Run from the library root:  .venv/bin/python <project>/mix.py <project>
+# Knowtail Deco · "Le Negroni" long cut · score, foley and mix (voice: voix4, the full ElevenLabs take). Run from the library root:  .venv/bin/python <project>/mix.py <project>
 # Writes <project>/out/mix.wav (48 kHz stereo) and <project>/out/stems/*.wav. Times come from <project>/events.json.
 import sys, os, json
 import numpy as np, soundfile as sf
@@ -14,8 +14,11 @@ N = int(DUR * SR) + SR
 S.seed(7)
 at = lambda typ: [e for e in ev if e['type'] == typ]
 # the Florence legend is inserted at INS: hard-coded times of the base cut after INS move by D
-_ins = at('insert'); INS, DL = (_ins[0]['t'], _ins[0]['d']) if _ins else (1e9, 0)
-sh = lambda t: t if t < INS else t + DL
+_ins = at('insert'); DL = _ins[0]['d'] if _ins else 0; INS = 11.8 if _ins else 1e9
+# film2.js warps its timeline onto the words of the voice (voix4/warp.json): timeline time → film time
+_wp = json.load(open(f'{P}/voix4/warp.json')); _wn, _wo = [p[0] for p in _wp], [p[1] for p in _wp]
+minv = lambda t: float(np.interp(t, _wo, _wn))
+sh = lambda t: minv(t if t < INS else t + DL)
 
 # ---------------- the Knowtail jingle (STYLE.md §7: same notes at every open) ----------------
 def jingle(t0, reverse=False):
@@ -54,7 +57,7 @@ while t < sh(18.3):
     t += bar; i += 1
 
 # muted trumpet commentary, only in the gaps of the voice
-for t0, ns in [(7.86, ['C5', 'A4', 'F4'])]:
+for t0, ns in [(sh(7.86), ['C5', 'A4', 'F4'])]:
     for k, n in enumerate(ns): music.append((t0 + k * .2, 'trumpet_mute', n, .22 if k < len(ns) - 1 else .45, .45, -.25))
 
 # counted light: one note per lit bulb (ml graduation, then P-A-R-I-S)
@@ -153,11 +156,10 @@ for e in at('glass_set'): add(fx, clink(.14, 2900 + 300 * e['i']), e['t'] + .3, 
 add(fx, clink(.22, 3600), 1.15, 1, .25)
 
 # ---------------- voice ----------------
-starts = json.load(open(f'{P}/voix3/starts.json'))
+starts = json.load(open(f'{P}/voix4/starts.json'))
 voice = np.zeros((N, 2), np.float32)
 for lid, t0 in starts.items():
-    f = f'{P}/voix3/{lid}.wav'
-    if not os.path.exists(f): f = f'{P}/voix3/temp/{lid}.wav'   # placeholder until the ElevenLabs line exists
+    f = f'{P}/voix4/{lid}.wav'
     vo, sr = sf.read(f, dtype='float32')
     assert sr == SR, sr
     if vo.ndim > 1: vo = vo.mean(1)
