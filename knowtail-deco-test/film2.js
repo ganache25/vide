@@ -1,7 +1,7 @@
-// Knowtail Deco · "Le Negroni", long cut (1080×1920, 24 fps, 76 s).
-// Act 1 (0–24.6 s): three thirds, Paris 1920, Italy 1947. Act 2 (25–70 s): category, type, glassware, technique, balance.
-// Times are film seconds. The voice-over is 13 separate lines (voix2/*.wav) placed at voix2/starts.json;
-// each beat below sits on a word of those lines (voix2/words_padded.json, offset −0.6 s for the padding).
+// Knowtail Deco · "Le Negroni", long cut (1080×1920, 24 fps, 77 s).
+// Act 1 (0–24.6 s): three thirds, Paris 1920, Italy 1947. Act 2 (25–71 s): category, type, glassware, technique, balance.
+// Times are film seconds. The voice-over (ElevenLabs, voix3/vo-elevenlabs.mp3) is cut into 13 lines (voix3/*.wav)
+// placed at voix3/starts.json; each beat below sits on a word of those lines (voix3/film_words.json, film time).
 import * as D from './engine/deco.js';
 import * as T from './engine/type.js';
 import * as B from './engine/bulbs.js';
@@ -9,80 +9,80 @@ import { K, ground } from './knowtail.js';
 import { coupe, rocks } from './glass.js';
 const { C, seg, ss, eo, eio, ei, back, lerp, clamp, mix, rgba, TAU } = D;
 
-export const W = 1080, H = 1920, DUR = 76.0;
+export const W = 1080, H = 1920, DUR = 77.0;
 const CX = W / 2;
 
 // ---------- subtitles (film time): one card = one line of text ----------
 export const SUBS = [
-  [3.62, 4.75, 'Un tiers de gin.'],
-  [4.86, 6.20, 'Un tiers de vermouth rouge.'],
-  [6.46, 7.60, 'Un tiers de bitter.'],
-  [8.10, 9.60, 'Le Negroni tient en trois gestes…'],
-  [9.68, 10.76, 'mais son histoire, elle,'],
-  [10.96, 11.95, 'a pris des années.'],
-  [12.30, 13.90, 'À la fin des années 1920,'],
-  [14.00, 14.70, 'à Paris,'],
-  [14.76, 16.20, 'plusieurs recettes circulent,'],
-  [16.28, 17.50, 'chacune à sa façon.'],
-  [17.70, 19.90, 'Il faudra attendre 1947'],
-  [20.04, 21.80, 'pour que la recette et son nom'],
-  [21.86, 23.40, 'soient publiés pour la première fois,'],
-  [23.48, 24.35, 'en Italie.'],
-  [25.40, 27.45, 'Sa catégorie : short drink.'],
-  [27.60, 28.98, 'Trois fois trente millilitres,'],
-  [29.04, 30.24, 'quatre-vingt-dix au total,'],
-  [30.32, 32.35, 'sous la barre des dix centilitres.'],
-  [32.90, 34.55, 'Son type : before dinner.'],
-  [34.66, 36.40, 'Un apéritif, plus ou moins amer,'],
-  [36.46, 37.95, 'à servir avant le repas.'],
-  [38.50, 39.90, 'Sa verrerie : le Rocks.'],
-  [39.98, 40.98, 'Un verre bas et large,'],
-  [41.06, 42.10, 'pour les short drinks'],
-  [42.16, 43.40, 'servis sur glace.'],
-  [44.00, 45.62, 'Sa technique : le direct.'],
-  [45.70, 46.66, 'On mire le verre,'],
-  [46.76, 47.66, 'on le remplit de glace,'],
-  [47.74, 48.90, 'et on le rafraîchit'],
-  [48.94, 50.10, 'à la cuillère de bar.'],
-  [50.40, 51.20, 'On égoutte,'],
-  [51.26, 52.90, 'on complète de glace si besoin,'],
-  [53.00, 54.22, 'on verse les ingrédients…'],
-  [54.28, 55.05, 'et on mélange.'],
-  [55.30, 57.35, 'Une demi-tranche d’orange pour finir.'],
-  [58.10, 60.20, 'Son équilibre : trois parts égales.'],
-  [60.28, 61.55, 'La force du gin,'],
-  [61.62, 62.76, 'la rondeur du vermouth,'],
-  [62.80, 63.95, 'l’amertume du bitter.'],
-  [64.40, 65.80, 'Le résultat : un cocktail'],
-  [65.86, 67.42, 'puissant, vineux et amer,'],
-  [67.48, 68.90, 'à vingt-six pour cent d’alcool.'],
+  [3.65, 4.90, 'Un tiers de gin.'],
+  [4.96, 6.54, 'Un tiers de vermouth rouge.'],
+  [6.60, 7.88, 'Un tiers de bitter.'],
+  [8.50, 10.67, 'Le Negroni tient en trois gestes…'],
+  [10.73, 12.03, 'mais son histoire, elle,'],
+  [12.09, 13.11, 'a pris des années.'],
+  [13.29, 14.94, 'À la fin des années 1920,'],
+  [15.00, 15.66, 'à Paris,'],
+  [15.72, 17.00, 'plusieurs recettes circulent,'],
+  [17.06, 17.98, 'chacune à sa façon.'],
+  [18.41, 20.09, 'Il faudra attendre 1947'],
+  [20.15, 21.83, 'pour que la recette et son nom'],
+  [21.89, 23.33, 'soient publiés pour la première fois,'],
+  [23.39, 24.30, 'en Italie.'],
+  [25.54, 27.61, 'Sa catégorie : short drink.'],
+  [27.67, 28.99, 'Trois fois trente millilitres,'],
+  [29.05, 30.25, 'quatre-vingt-dix au total,'],
+  [30.31, 31.66, 'sous la barre des dix centilitres.'],
+  [32.20, 34.24, 'Son type : before dinner.'],
+  [34.30, 36.14, 'Un apéritif, plus ou moins amer,'],
+  [36.20, 37.55, 'à servir avant le repas.'],
+  [38.50, 40.31, 'Sa verrerie : le Rocks.'],
+  [40.37, 41.59, 'Un verre bas et large,'],
+  [41.65, 42.45, 'pour les short drinks'],
+  [42.51, 43.55, 'servis sur glace.'],
+  [44.39, 46.28, 'Sa technique : le direct.'],
+  [46.34, 47.32, 'On mire le verre,'],
+  [47.38, 48.20, 'on le remplit de glace,'],
+  [48.26, 49.16, 'et on le rafraîchit'],
+  [49.22, 50.39, 'à la cuillère de bar.'],
+  [50.51, 51.29, 'On égoutte,'],
+  [51.35, 52.91, 'on complète de glace si besoin,'],
+  [52.97, 53.91, 'on verse les ingrédients…'],
+  [53.97, 55.19, 'et on mélange.'],
+  [55.51, 57.30, 'Une demi-tranche d’orange pour finir.'],
+  [58.21, 60.26, 'Son équilibre : trois parts égales.'],
+  [60.32, 61.42, 'La force du gin,'],
+  [61.48, 62.82, 'la rondeur du vermouth,'],
+  [62.88, 64.09, 'l’amertume du bitter.'],
+  [64.58, 65.93, 'Le résultat : un cocktail'],
+  [65.99, 68.19, 'puissant, vineux et amer,'],
+  [68.25, 69.85, 'à vingt-six pour cent d’alcool.'],
 ];
 
 // ---------- act 1 beats ----------
-const POUR = [[4.20, 4.90], [5.40, 6.25], [6.95, 7.45]];           // gin, vermouth, bitter
+const POUR = [[4.20, 4.90], [5.58, 6.40], [7.28, 7.80]];           // gin, vermouth, bitter
 const POUR_COL = ['#BFD8D2', '#8E1B2E', '#B3122C'];
-const DOORS_A = [10.45, 11.75];
-const PARIS = [14.36, 14.44, 14.50, 14.56, 14.62];
-const GLASSES3 = [15.45, 15.95, 16.55];
-const MATCH = 17.75, LAND = 18.95;
+const DOORS_A = [11.20, 12.60];
+const PARIS = [15.08, 15.16, 15.22, 15.28, 15.34];
+const GLASSES3 = [16.17, 16.67, 17.27];
+const MATCH = 18.45, LAND = 19.45;
 // ---------- act 2 beats ----------
-const SC = [25.0, 32.7, 38.3, 43.8, 57.8, 70.3];                    // category | type | glassware | technique | balance | ident
-const CLOSE = [69.95, 70.45];                                       // leaves close back on the ident
-const NEEDLE = [28.02, 28.50, 29.04], LIMIT = 31.38;                // 3 × 30 ml → 90 ml, under the 10 cl bar
-const CLOCK = [33.30, 34.60], APERO = 34.78;
-const BAS = 40.40, LARGE = 40.68, CAP = 41.00, ICE_G = 42.20;
+const SC = [25.0, 32.0, 38.0, 43.95, 57.7, 71.35];                    // category | type | glassware | technique | balance | ident
+const CLOSE = [71.0, 71.5];                                       // leaves close back on the ident
+const NEEDLE = [27.71, 28.09, 29.09], LIMIT = 30.93;                // 3 × 30 ml → 90 ml, under the 10 cl bar
+const CLOCK = [32.60, 33.56], APERO = 34.54;
+const BAS = 40.85, LARGE = 41.31, CAP = 41.15, ICE_G = 42.75;
 // technique: one medallion per step of the app's method (counted light)
-const STEP = [45.84, 48.36, 50.62, 53.10, 54.38, 56.28];
+const STEP = [46.52, 48.80, 50.75, 53.13, 54.51, 56.43];
 const STEP_LBL = ['MIRER · GLACER', 'RAFRAÎCHIR', 'ÉGOUTTER · COMPLÉTER', 'VERSER', 'MÉLANGER', 'GARNIR'];
-const ICE_T = 46.88, TOPUP = 51.70;
-const STIR = [[48.30, 50.05], [54.30, 55.40]];
-const POUR2 = [[53.10, 53.42], [53.50, 53.84], [53.92, 54.26]];
-const ORANGE2 = 56.10;
+const ICE_T = 47.96, TOPUP = 51.93;
+const STIR = [[48.75, 50.30], [54.45, 55.50]];
+const POUR2 = [[53.13, 53.45], [53.53, 53.87], [53.95, 54.29]];
+const ORANGE2 = 56.21;
 // balance
-const WEDGE = [59.14, 59.30, 59.46], ROLE = [60.48, 61.74, 62.92];
+const WEDGE = [59.28, 59.50, 59.66], ROLE = [60.54, 61.62, 63.00];
 const ROLE_LBL = ['FORCE', 'RONDEUR', 'AMERTUME'], ING = ['GIN', 'VERMOUTH', 'BITTER'];
-const BLEND = [64.60, 65.70], TASTE = [65.86, 66.36, 66.86], TAV = 67.40;
-const WORD = 71.30, TAG = 72.00, OUT = [74.6, 75.7];
+const BLEND = [64.70, 65.80], TASTE = [66.03, 67.07, 67.61], TAV = 68.40;
+const WORD = 72.30, TAG = 73.40, OUT = [75.6, 76.7];
 
 export function events() {
   const ev = [];
@@ -90,13 +90,13 @@ export function events() {
   ev.push({ t: 3.05, type: 'doors_open' });
   POUR.forEach(([a, b], i) => ev.push({ t: a, type: 'pour', dur: b - a, i }, { t: a + .02, type: 'bulb', i, note: ['F5', 'A5', 'C6'][i], v: .32 }));
   ev.push({ t: 4.0, type: 'ice' });
-  ev.push({ t: 8.55, type: 'orange' }, { t: 7.4, type: 'title' });
+  ev.push({ t: 9.10, type: 'orange' }, { t: 7.8, type: 'title' });
   ev.push({ t: DOORS_A[0], type: 'doors_close' }, { t: DOORS_A[1] - .45, type: 'doors_open' });
-  ev.push({ t: 12.95, type: 'badge' });
+  ev.push({ t: 13.67, type: 'badge' });
   PARIS.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['F5', 'G5', 'A5', 'C6', 'D6'][i], v: .5 }));
   GLASSES3.forEach((t, i) => ev.push({ t, type: 'glass_set', i }));
   ev.push({ t: MATCH, type: 'whoosh' }, { t: LAND, type: 'land' });
-  ev.push({ t: 19.6, type: 'reveal' }, { t: 22.3, type: 'sheen' });
+  ev.push({ t: 20.1, type: 'reveal' }, { t: 22.8, type: 'sheen' });
   // act 2
   ev.push({ t: 24.45, type: 'doors_close' }, { t: SC[0], type: 'doors_open' });
   for (const b of SC.slice(1, 5)) ev.push({ t: b - .35, type: 'doors_close' }, { t: b + .05, type: 'doors_open' }, { t: b - .4, type: 'fill', i: SC.indexOf(b) });
@@ -104,7 +104,7 @@ export function events() {
   NEEDLE.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['C5', 'F5', 'A5'][i], v: .4 }));
   ev.push({ t: LIMIT, type: 'limit' });
   ev.push({ t: CLOCK[0], type: 'clock', dur: CLOCK[1] - CLOCK[0] }, { t: CLOCK[1], type: 'chime' }, { t: APERO, type: 'sheen' });
-  ev.push({ t: 38.45, type: 'glass_set', i: 1 }, { t: BAS, type: 'draw' }, { t: LARGE, type: 'draw' }, { t: CAP, type: 'sheen' }, { t: ICE_G, type: 'ice_drop' });
+  ev.push({ t: 38.15, type: 'glass_set', i: 1 }, { t: BAS, type: 'draw' }, { t: LARGE, type: 'draw' }, { t: CAP, type: 'sheen' }, { t: ICE_G, type: 'ice_drop' });
   STEP.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['C5', 'D5', 'F5', 'G5', 'A5', 'C6'][i], v: .42, step: true }));
   ev.push({ t: ICE_T, type: 'ice_drop' }, { t: TOPUP, type: 'ice' }, { t: STEP[2] + .1, type: 'drain' });
   STIR.forEach(([a, b]) => ev.push({ t: a, type: 'stir', dur: b - a }));
@@ -113,7 +113,7 @@ export function events() {
   WEDGE.forEach((t, i) => ev.push({ t, type: 'wedge', i }));
   ROLE.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['A5', 'C6', 'E6'][i], v: .38 }));
   ev.push({ t: BLEND[0], type: 'blend' }, { t: TAV, type: 'tav' });
-  ev.push({ t: CLOSE[0], type: 'doors_close' }, { t: 70.45, type: 'jingle_end' }, { t: OUT[0], type: 'lights_out' });
+  ev.push({ t: CLOSE[0], type: 'doors_close' }, { t: 71.5, type: 'jingle_end' }, { t: OUT[0], type: 'lights_out' });
   return ev.sort((a, b) => a.t - b.t);
 }
 
@@ -205,7 +205,7 @@ function doorLeaves(g, k) {
 function thirds(g, t) {
   bg(g);
   g.save();
-  zoom(g, CX, 1150, lerp(1.0, 1.07, ss(seg(t, 3.3, 10.5))));
+  zoom(g, CX, 1150, lerp(1.0, 1.07, ss(seg(t, 3.3, 11.3))));
   D.sunburst(g, CX, 1180, { rays: 72, r0: 0, r1: 1800, mode: 'wedges', colorA: rgba(C.gold1, .06) });
   D.chevrons(g, 0, W, 1462, { n: 9, h: 18, rows: 2, gap: 14, color: rgba(C.gold1, .35) });
   D.archFrame(g, CX, 1440, 820, 1160, { rings: 3, gap: 14, steps: 3, crown: 'round', fill: rgba(C.ink, .7) });
@@ -216,8 +216,8 @@ function thirds(g, t) {
     const p = ss(seg(t, a, b)); lvl += p / 3;
     if (p > 0) col = i === 0 ? POUR_COL[0] : mix(i === 1 ? POUR_COL[0] : POUR_COL[1], POUR_COL[i], p);
   });
-  lvl = lvl * .72 + ss(seg(t, 8.55, 8.9)) * .02;
-  const od = t < 8.4 ? null : (t < 8.62 ? -700 * (1 - ei(seg(t, 8.4, 8.62))) : -16 * Math.sin(seg(t, 8.62, 9.0) * Math.PI) * (1 - seg(t, 8.62, 9.0)));
+  lvl = lvl * .72 + ss(seg(t, 9.1, 9.45)) * .02;
+  const od = t < 8.95 ? null : (t < 9.17 ? -700 * (1 - ei(seg(t, 8.95, 9.17))) : -16 * Math.sin(seg(t, 9.17, 9.55) * Math.PI) * (1 - seg(t, 9.17, 9.55)));
   // the pour: a stream from above in the liquid's colour
   POUR.forEach(([a, b], i) => {
     if (t < a - .05 || t > b + .1) return;
@@ -246,9 +246,9 @@ function thirds(g, t) {
     T.goldText(g, ml, x + 64, y + 13, { size: 36, font: 'Italiana', alpha: lift * (on > 0 ? 1 : .45), shadow: false });
   });
   T.goldText(g, 'ml', CX + 364, 1270, { size: 26, font: 'Josefin', weight: 600, alpha: lift * .7, shadow: false });
-  if (od !== null && t > 8.6 && t < 8.95) D.sparkle(g, CX - 90, 965, 30 * Math.sin(seg(t, 8.6, 8.95) * Math.PI));
+  if (od !== null && t > 9.15 && t < 9.5) D.sparkle(g, CX - 90, 965, 30 * Math.sin(seg(t, 9.15, 9.5) * Math.PI));
   g.restore();
-  T.titleBar(g, 'Negroni', CX, 300, { p: seg(t, 7.35, 8.55), size: 112, track: 2, sheen: .45, wings: false, pad: 70 });
+  T.titleBar(g, 'Negroni', CX, 300, { p: seg(t, 7.75, 8.95), size: 112, track: 2, sheen: .45, wings: false, pad: 70 });
 }
 
 // ---------- 3 · Paris, the 1920s ----------
@@ -282,18 +282,18 @@ function skyline(g, base, a) {
 let PSIGN = null;
 function paris(g, t) {
   bg(g);
-  const tilt = ss(seg(t, 14.9, 15.6)) * 260;     // the camera tilts down from the sign to the bar
+  const tilt = ss(seg(t, 15.62, 16.32)) * 260;     // the camera tilts down from the sign to the bar
   g.save(); g.translate(0, -tilt);
   D.sunburst(g, CX, 1080, { rays: 60, r0: 0, r1: 1700, mode: 'wedges', colorA: rgba(C.emerald, .10) });
   // night sky toward deep emerald near the horizon (STYLE.md §2)
   const sky = g.createLinearGradient(0, 600, 0, 1180); sky.addColorStop(0, rgba(C.emeraldD, 0)); sky.addColorStop(1, rgba(C.emeraldD, .55)); g.fillStyle = sky; g.fillRect(0, 600, W, 600);
-  skyline(g, 1180, ss(seg(t, 11.2, 12.2)));
+  skyline(g, 1180, ss(seg(t, 11.92, 12.92)));
   // the sign PARIS, letter by letter
   PSIGN = PSIGN || B.buildSign('PARIS', { size: 230, spacing: 19 });
   const s = 820 / PSIGN.w;
-  B.drawSign(g, PSIGN, CX - PSIGN.w * s / 2, 210, s, { lit: B.litSequence(t, PARIS, { chaseFrom: 15.4, chaseSpeed: 12 }) });
+  B.drawSign(g, PSIGN, CX - PSIGN.w * s / 2, 210, s, { lit: B.litSequence(t, PARIS, { chaseFrom: 16.12, chaseSpeed: 12 }) });
   // the year badge of the decade
-  const bp = seg(t, 12.85, 13.6);
+  const bp = seg(t, 13.57, 14.32);
   if (bp > 0) T.yearBadge(g, '1920', CX, 640, 92, { p: bp });
   // the bar, three recipes, each its own way
   D.gline(g, [[60, 1490], [W - 60, 1490]], { w: 3 }); D.gline(g, [[90, 1504], [W - 90, 1504]], { w: 1.2 });
@@ -322,7 +322,7 @@ function paris(g, t) {
 function years(g, t) {
   bg(g);
   const k = seg(t, MATCH, LAND), yr = Math.round(lerp(1920, 1947, eio(k)));
-  const pull = ss(seg(t, 19.45, 20.3));            // pull back from the dial to the bar
+  const pull = ss(seg(t, 19.95, 20.8));            // pull back from the dial to the bar
   const dialA = 1 - ss(seg(pull, 0, .45)), sceneA = ss(seg(pull, .4, 1));
   if (dialA > 0) {
     g.save(); g.globalAlpha *= dialA; zoom(g, CX, 900, lerp(1.25, 1.0, eo(seg(t, MATCH, MATCH + .8))) * lerp(1, .5, pull));
@@ -337,13 +337,13 @@ function years(g, t) {
     g.save(); g.globalAlpha *= sceneA;
     D.sunburst(g, CX, 1180, { rays: 72, r0: 0, r1: 1800, mode: 'wedges', colorA: rgba(C.gold1, .06) });
     D.chevrons(g, 0, W, 1462, { n: 9, h: 18, rows: 2, gap: 14, color: rgba(C.gold1, .35) });
-    D.archFrame(g, CX, 1440, 820, 1160, { rings: 3, gap: 14, steps: 3, crown: 'round', fill: rgba(C.ink, .7), part: ss(seg(t, 19.5, 20.6)) });
+    D.archFrame(g, CX, 1440, 820, 1160, { rings: 3, gap: 14, steps: 3, crown: 'round', fill: rgba(C.ink, .7), part: ss(seg(t, 20.0, 21.1)) });
     D.gline(g, [[CX - 330, 1350], [CX + 330, 1350]], { w: 3 }); D.gline(g, [[CX - 300, 1362], [CX + 300, 1362]], { w: 1.2 });
-    T.yearBadge(g, '1947', CX, 560, 84, { p: seg(t, 19.8, 20.6) });
+    T.yearBadge(g, '1947', CX, 560, 84, { p: seg(t, 20.3, 21.1) });
     rocks(g, CX, 1330, 430, 400, { color: '#B3122C', core: '#FF6A4D', level: .74 });
-    D.sparkle(g, CX + 205, 935, 26 * ss(seg(t, 20.4, 20.8)));
+    D.sparkle(g, CX + 205, 935, 26 * ss(seg(t, 20.9, 21.3)));
     g.restore();
-    T.titleBar(g, 'Negroni', CX, 300, { p: seg(t, 19.6, 21.0), size: 112, track: 2, sub: 'ITALIE · 1947', subSize: 28, sheen: lerp(-.2, 1.2, seg(t, 22.2, 22.9)), wings: false, pad: 70 });
+    T.titleBar(g, 'Negroni', CX, 300, { p: seg(t, 20.1, 21.5), size: 112, track: 2, sub: 'ITALIE · 1947', subSize: 28, sheen: lerp(-.2, 1.2, seg(t, 22.7, 23.4)), wings: false, pad: 70 });
   }
 }
 
@@ -410,7 +410,7 @@ function category(g, t) {
   const up = [[CX, cy - r * 1.18], [CX, cy - r * 1.42]];
   if (lim) D.glow(g, CX, cy - r * 1.3, 120, '#ff6a6a', .25 + .4 * lf);
   D.gline(g, up, { w: 5, color: lim ? mix('#E8566B', '#ffffff', lf * .5) : rgba(C.gold1, .5) });
-  const la = ss(seg(t, 29.6, 30.0));
+  const la = ss(seg(t, 29.4, 29.8));
   if (la > 0) T.goldText(g, '10 cl', CX + 118, cy - r * 1.27, { size: 40, font: 'Josefin', weight: 600, alpha: la, shadow: false });
   // three bulbs outside the arc at 3, 6 and 9 cl (counted light)
   NEEDLE.forEach((n, i) => {
@@ -429,21 +429,21 @@ function category(g, t) {
     T.goldText(g, 'ml', CX + 95, 1330, { size: 54, font: 'Josefin', weight: 600, shadow: false });
     g.restore();
   }
-  chapter(g, t, 'Short drink', 'CATÉGORIE', 25.55);
+  chapter(g, t, 'Short drink', 'CATÉGORIE', 25.7);
 }
 
 // ---------- 6 · type: before dinner ----------
 function type(g, t) {
   stage(g, { tint: C.emerald, a: .1 });
-  const cy = 950, r = 285, inA = ss(seg(t, 32.8, 33.4));
+  const cy = 950, r = 285, inA = ss(seg(t, 32.1, 32.7));
   g.save(); g.globalAlpha *= inA;
-  D.sunburst(g, CX, cy, { rays: 48, r0: r * 1.25, r1: r * 1.25 + 260 * eo(seg(t, 32.8, 33.8)), mode: 'lines', w: 1.4, alpha: .5 });
+  D.sunburst(g, CX, cy, { rays: 48, r0: r * 1.25, r1: r * 1.25 + 260 * eo(seg(t, 32.1, 33.1)), mode: 'lines', w: 1.4, alpha: .5 });
   const k = eio(seg(t, CLOCK[0], CLOCK[1]));
   T.clockFace(g, CX, cy, r, { h: lerp(0, 7, k), m: lerp(0, 420, k) % 60, roman: true, lit: flash(t, CLOCK[1], .8) });
   g.restore();
   goldWord(g, 'Apéritif', CX, 1420, 96, ss(seg(t, APERO - .05, APERO + .35)));
   plainText(g, 'AVANT LE REPAS', CX, 1488, { size: 32, font: 'Josefin', weight: 600, color: K.rose, track: 10, alpha: ss(seg(t, APERO + .3, APERO + .7)) });
-  chapter(g, t, 'Before dinner', 'TYPE', 33.0);
+  chapter(g, t, 'Before dinner', 'TYPE', 32.4);
 }
 
 // ---------- 7 · glassware: the Rocks ----------
@@ -456,7 +456,7 @@ function bracket(g, a, b, p, tick = 16, vertical = true) {
 }
 function glassware(g, t) {
   stage(g);
-  const baseY = 1300, GW = 480, GH = 440, top = baseY - GH, lift = ss(seg(t, 38.4, 39.0));
+  const baseY = 1300, GW = 480, GH = 440, top = baseY - GH, lift = ss(seg(t, 38.1, 38.7));
   D.gline(g, [[CX - 360, baseY + 30], [CX + 360, baseY + 30]], { w: 3, alpha: lift }); D.gline(g, [[CX - 330, baseY + 42], [CX + 330, baseY + 42]], { w: 1.2, alpha: lift });
   const iceOn = t >= ICE_G, iceDY = iceOn ? -640 * (1 - ei(seg(t, ICE_G, ICE_G + .28))) - 18 * Math.sin(Math.PI * seg(t, ICE_G + .28, ICE_G + .5)) : 0;
   g.save(); g.globalAlpha *= lift; g.translate(0, (1 - lift) * 40);
@@ -470,7 +470,7 @@ function glassware(g, t) {
   bracket(g, [CX - GW / 2, top - 60], [CX + GW / 2, top - 60], wb, 16, false);
   plainText(g, 'LARGE', CX, top - 88, { size: 34, font: 'Josefin', weight: 600, color: K.rose, track: 6, alpha: ss(seg(t, LARGE, LARGE + .3)) });
   goldWord(g, '25 – 35 cl', CX, 1450, 84, ss(seg(t, CAP - .05, CAP + .4)));
-  chapter(g, t, 'Rocks', 'VERRERIE', 38.6);
+  chapter(g, t, 'Rocks', 'VERRERIE', 38.4);
 }
 
 // ---------- 8 · technique: the direct, six steps ----------
@@ -479,7 +479,7 @@ function technique(g, t) {
   const baseY = 1200, GW = 430, GH = 400, top = baseY - GH, lift = ss(seg(t, 44.1, 44.8));
   D.gline(g, [[CX - 330, baseY + 26], [CX + 330, baseY + 26]], { w: 3, alpha: lift }); D.gline(g, [[CX - 300, baseY + 38], [CX + 300, baseY + 38]], { w: 1.2, alpha: lift });
   // liquid: melt water while chilling, drained, then the three pours
-  const water = .1 * ss(seg(t, 48.6, 50.0)) * (1 - ss(seg(t, STEP[2], STEP[2] + .5)));
+  const water = .1 * ss(seg(t, 49.0, 50.4)) * (1 - ss(seg(t, STEP[2], STEP[2] + .5)));
   const ps = pourState(t, POUR2);
   const lvl = Math.max(water, ps.lvl + ss(seg(t, ORANGE2 + .2, ORANGE2 + .5)) * .02);
   const col = ps.lvl > 0 ? ps.col : '#BFD8D2', liqA = ps.lvl > 0 ? ps.liqA : .3;
@@ -512,16 +512,16 @@ function technique(g, t) {
     T.floorMedallion(g, String(i + 1), x, 1400, 46, { alpha: ma, lit: flash(t, s, .6) + (on ? .25 : 0) });
   });
   if (cur >= 0) plainText(g, STEP_LBL[cur], CX, 1500, { size: 32, font: 'Josefin', weight: 600, color: K.rose, track: 8, alpha: ss(seg(t, STEP[cur], STEP[cur] + .25)) });
-  chapter(g, t, 'Le direct', 'TECHNIQUE', 44.1);
+  chapter(g, t, 'Le direct', 'TECHNIQUE', 44.2);
 }
 
 // ---------- 9 · balance: three equal parts ----------
 function balance(g, t) {
   stage(g);
-  const cy = 930, R = 255, b = ss(seg(t, BLEND[0], BLEND[1])), rot = .9 * ss(seg(t, BLEND[0], 68.8));
-  const inA = ss(seg(t, 57.9, 58.5));
+  const cy = 930, R = 255, b = ss(seg(t, BLEND[0], BLEND[1])), rot = .9 * ss(seg(t, BLEND[0], 69.8));
+  const inA = ss(seg(t, 57.8, 58.4));
   g.save(); g.globalAlpha *= inA;
-  D.sunburst(g, CX, cy, { rays: 60, r0: R * 1.08, r1: R * 1.08 + 200 * eo(seg(t, 58.0, 59.0)), mode: 'lines', w: 1.3, alpha: .45 });
+  D.sunburst(g, CX, cy, { rays: 60, r0: R * 1.08, r1: R * 1.08 + 200 * eo(seg(t, 57.9, 58.9)), mode: 'lines', w: 1.3, alpha: .45 });
   D.gline(g, D.arcPts(CX, cy, R + 14, 0, TAU, 96), { w: 2.2 });
   for (let i = 0; i < 3; i++) {
     const p = eio(seg(t, WEDGE[i] - .05, WEDGE[i] + .35)); if (p <= 0) continue;
@@ -573,9 +573,9 @@ export function renderFilm(g, t) {
     balance(g, t);
     const [c, h] = layer('ident'); ident(h, t, 1); splitLeaves(g, c, 1 - seg(t, CLOSE[0], CLOSE[1]));
   } else {
-    ident(g, t, 1, { wordHit: t > WORD ? 1 - seg(t, WORD, WORD + .9) : 0, tagHit: t > TAG ? 1 - seg(t, TAG, TAG + .9) : 0, outro: ss(seg(t, 71.6, 72.2)) });
+    ident(g, t, 1, { wordHit: t > WORD ? 1 - seg(t, WORD, WORD + .9) : 0, tagHit: t > TAG ? 1 - seg(t, TAG, TAG + .9) : 0, outro: ss(seg(t, 72.9, 73.5)) });
     const out = ss(seg(t, OUT[0], OUT[1]));
-    if (out > 0) { g.save(); g.globalAlpha = out * .96; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); D.glow(g, CX, 870, 220 * (1 - out * .6), K.coupe, .5 * out * (1 - seg(t, 75.5, 75.95))); }
+    if (out > 0) { g.save(); g.globalAlpha = out * .96; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); D.glow(g, CX, 870, 220 * (1 - out * .6), K.coupe, .5 * out * (1 - seg(t, 76.5, 76.95))); }
   }
   for (const [a, b, txt] of SUBS) {
     if (t < a - .05 || t > b + .25) continue;
@@ -587,29 +587,29 @@ export function renderFilm(g, t) {
 export function texts(t) {
   const o = [], on = (id, text, a, b, box, pass = false) => { if (t >= a && t < b) o.push({ id, text, x0: box[0], y0: box[1], x1: box[2], y1: box[3], pass }); };
   on('word0', 'Knowtail L’ATELIER DU BARMAN', 2.2, 3.05, [200, 1210, 880, 1520], true);
-  on('title1', 'Negroni', 8.37, DOORS_A[0], [300, 230, 780, 370]);
+  on('title1', 'Negroni', 8.77, DOORS_A[0], [300, 230, 780, 370]);
   on('ml', '30 60 90 ml', 4.3, DOORS_A[0], [820, 1000, 1000, 1280]);
-  on('y1920', '1920', 13.3, MATCH, [440, 540, 640, 740]);
-  on('paris', 'PARIS', 14.7, MATCH, [130, 210, 950, 480]);
-  on('dial', '1947', 18.95, 19.6, [340, 1320, 740, 1470], true);
-  on('title2', 'Negroni ITALIE · 1947', 20.6, 24.45, [300, 200, 780, 400]);
-  on('cat', 'Short drink CATÉGORIE', 26.6, SC[1] - .35, [250, 220, 830, 380]);
+  on('y1920', '1920', 14.02, MATCH, [440, 540, 640, 740]);
+  on('paris', 'PARIS', 15.42, MATCH, [130, 210, 950, 480]);
+  on('dial', '1947', 19.45, 20.1, [340, 1320, 740, 1470], true);
+  on('title2', 'Negroni ITALIE · 1947', 21.1, 24.45, [300, 200, 780, 400]);
+  on('cat', 'Short drink CATÉGORIE', 26.7, SC[1] - .35, [250, 220, 830, 380]);
   on('dial2', '0 5 10 15 20 CENTILITRES', 25.8, SC[1] - .35, [180, 640, 900, 1120], true);
-  on('cl10', '10 cl', 29.95, SC[1] - .35, [600, 500, 760, 560]);
+  on('cl10', '10 cl', 29.78, SC[1] - .35, [600, 500, 760, 560]);
   on('ml90', '90 ml', NEEDLE[2] + .3, SC[1] - .35, [380, 1150, 700, 1350]);
-  on('type', 'Before dinner TYPE', 34.1, SC[2] - .35, [220, 220, 860, 380]);
+  on('type', 'Before dinner TYPE', 33.5, SC[2] - .35, [220, 220, 860, 380]);
   on('apero', 'Apéritif', APERO + .3, SC[2] - .35, [330, 1330, 750, 1440]);
   on('repas', 'AVANT LE REPAS', APERO + .65, SC[2] - .35, [330, 1455, 750, 1500]);
-  on('rocks', 'Rocks VERRERIE', 39.7, SC[3] - .35, [320, 220, 760, 380]);
+  on('rocks', 'Rocks VERRERIE', 39.5, SC[3] - .35, [320, 220, 760, 380]);
   on('bas', 'BAS LARGE', LARGE + .3, SC[3] - .35, [130, 740, 900, 1120], true);
   on('cap', '25 – 35 cl', CAP + .4, SC[3] - .35, [320, 1370, 760, 1460]);
-  on('direct', 'Le direct TECHNIQUE', 45.2, SC[4] - .35, [280, 220, 800, 380]);
+  on('direct', 'Le direct TECHNIQUE', 45.3, SC[4] - .35, [280, 220, 800, 380]);
   STEP.forEach((s, i) => on('step' + i, STEP_LBL[i], s + .25, i < 5 ? STEP[i + 1] : SC[4] - .35, [200, 1470, 880, 1510], true));   // echoes the voice and the numbered medallions
   on('equil', 'Équilibre TROIS PARTS ÉGALES', 59.3, CLOSE[0], [280, 220, 800, 380]);
   ROLE.forEach((s, i) => on('role' + i, ING[i] + ' ' + ROLE_LBL[i], s + .3, BLEND[1], [60, 600, 1020, 1380]));
   on('taste', 'Puissant Vineux Amer', TASTE[2] + .3, CLOSE[0], [140, 1380, 940, 1460]);
   on('tav', '26% ALCOOL', TAV + .4, CLOSE[0], [410, 800, 670, 1060]);
   on('word', 'Knowtail L’ATELIER DU BARMAN', CLOSE[1], DUR, [200, 1210, 880, 1520]);
-  on('health', 'L’abus d’alcool est dangereux pour la santé, à consommer avec modération.', 71.9, DUR, [200, 1615, 880, 1685], true);
+  on('health', 'L’abus d’alcool est dangereux pour la santé, à consommer avec modération.', 73.2, DUR, [200, 1615, 880, 1685], true);
   return o;
 }

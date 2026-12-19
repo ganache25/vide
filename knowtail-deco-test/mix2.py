@@ -1,4 +1,4 @@
-# Knowtail Deco · "Le Negroni" long cut · score, foley and mix. Run from the library root:  .venv/bin/python <project>/mix.py <project>
+# Knowtail Deco · "Le Negroni" long cut · score, foley and mix (voice: voix3, ElevenLabs). Run from the library root:  .venv/bin/python <project>/mix.py <project>
 # Writes <project>/out/mix.wav (48 kHz stereo) and <project>/out/stems/*.wav. Times come from <project>/events.json.
 import sys, os, json
 import numpy as np, soundfile as sf
@@ -28,7 +28,7 @@ music = []
 music += jingle(0.0)
 music.append((1.15, 'glockenspiel', 'C7', .8, .45, .25))        # the glass "ting" as the coupe fills
 
-# ---------------- the bed: slow foxtrot, 96 bpm, 3.0 s → 17.75 s, then silence before 1947 ----------------
+# ---------------- the bed: slow foxtrot, 96 bpm, 3.05 s → 18.3 s, then silence before 1947 ----------------
 BPM = 96; b = 60 / BPM; bar = 4 * b
 prog = [('F2', ['A3', 'C4', 'E4']), ('D2', ['F3', 'A3', 'C4']), ('G2', ['F3', 'Bb3', 'D4']), ('C2', ['E3', 'Bb3', 'D4']),
         ('F2', ['A3', 'C4', 'E4']), ('Bb1', ['Ab3', 'D4', 'F4']), ('A1', ['G3', 'C4', 'E4']), ('D2', ['F#3', 'C4', 'E4']),
@@ -36,22 +36,22 @@ prog = [('F2', ['A3', 'C4', 'E4']), ('D2', ['F3', 'A3', 'C4']), ('G2', ['F3', 'B
 walk = {'F2': ['F2', 'A2', 'C3', 'E3'], 'D2': ['D2', 'F2', 'A2', 'C3'], 'G2': ['G2', 'Bb2', 'D3', 'F3'], 'C2': ['C2', 'E2', 'G2', 'Bb2'],
         'Bb1': ['Bb1', 'D2', 'F2', 'Ab2'], 'A1': ['A1', 'C#2', 'E2', 'G2']}
 t, i = 3.05, 0
-while t < 17.6:
+while t < 18.3:
     root, ch = prog[i % len(prog)]
     for k, n in enumerate(walk.get(root, walk['F2'])):
         tt = t + k * b
-        if tt < 17.6: music.append((tt, 'jazz_bass', n, b * .9, .55, -.15))
+        if tt < 18.3: music.append((tt, 'jazz_bass', n, b * .9, .55, -.15))
     for k in (1, 3):
         tt = t + k * b
-        if tt < 17.6:
+        if tt < 18.3:
             for j, n in enumerate(ch): music.append((tt + j * .012, 'piano', n, b * .7, .30, .1 + j * .05))
     for k in range(4):
         tt = t + k * b
-        if tt < 17.6 and k % 2: music.append((tt, 'snare', 'off', None, .12, .3))   # brushed backbeat
+        if tt < 18.3 and k % 2: music.append((tt, 'snare', 'off', None, .12, .3))   # brushed backbeat
     t += bar; i += 1
 
 # muted trumpet commentary, only in the gaps of the voice
-for t0, ns in [(7.42, ['C5', 'A4', 'F4']), (12.25, ['G4', 'A4', 'C5', 'D5']), (17.0, ['F4', 'E4', 'D4'])]:
+for t0, ns in [(7.86, ['C5', 'A4', 'F4'])]:
     for k, n in enumerate(ns): music.append((t0 + k * .2, 'trumpet_mute', n, .22 if k < len(ns) - 1 else .45, .45, -.25))
 
 # counted light: one note per lit bulb (ml graduation, then P-A-R-I-S)
@@ -66,17 +66,17 @@ music.append((LAND, 'clarinet', 'A4', 2.0, .45, .2))
 R = at('reveal')[0]['t']
 for k, n in enumerate(['F3', 'A3', 'C4', 'E4', 'G4', 'A4', 'C5']): music.append((R + k * .09, 'piano', n, 1.2, .32, -.2 + k * .06))
 for k, (root, ch) in enumerate([('F2', ['A3', 'C4', 'E4']), ('Bb1', ['D4', 'F4', 'A4']), ('C2', ['E3', 'Bb3', 'D4'])]):
-    tt = 20.4 + k * bar * .5
+    tt = 20.9 + k * bar * .5
     music.append((tt, 'jazz_bass', root, bar * .5, .5, -.15))
     for j, n in enumerate(ch): music.append((tt + j * .015, 'piano', n, bar * .45, .26, .1))
-music.append((20.4, 'clarinet', 'C5', 2.4, .32, .2))
-for k, (root, ch) in enumerate([('F2', ['A3', 'C4', 'E4']), ('D2', ['F3', 'A3', 'C4']), ('G2', ['F3', 'Bb3', 'D4']), ('C2', ['E3', 'Bb3', 'D4'])]):
-    tt = 22.9 + k * bar * .5
+music.append((20.9, 'clarinet', 'C5', 2.4, .32, .2))
+for k, (root, ch) in enumerate([('F2', ['A3', 'C4', 'E4']), ('D2', ['F3', 'A3', 'C4'])]):
+    tt = 23.4 + k * bar * .5
     music.append((tt, 'jazz_bass', root, bar * .5, .45, -.15))
     for j, n in enumerate(ch): music.append((tt + j * .015, 'piano', n, bar * .45, .24, .1))
 
 # ---------------- act 2: the same foxtrot, lighter (no snare under the technique, so the foley reads) ----------------
-A2 = [25.05, 69.6]
+A2 = [25.6, 70.6]
 t, i = A2[0], 0
 while t < A2[1]:
     root, ch = prog[i % len(prog)]
@@ -89,7 +89,7 @@ while t < A2[1]:
             for j, n in enumerate(ch): music.append((tt + j * .012, 'piano', n, b * .7, .26, .1 + j * .05))
     for k in (1, 3):
         tt = t + k * b
-        if tt < A2[1] and not (43.8 < tt < 57.8): music.append((tt, 'snare', 'off', None, .1, .3))
+        if tt < A2[1] and not (43.95 < tt < 57.7): music.append((tt, 'snare', 'off', None, .1, .3))
     t += bar; i += 1
 # a muted-trumpet turn in each gap between chapters
 for e in at('fill'):
@@ -143,10 +143,10 @@ for e in at('glass_set'): add(fx, clink(.14, 2900 + 300 * e['i']), e['t'] + .3, 
 add(fx, clink(.22, 3600), 1.15, 1, .25)
 
 # ---------------- voice ----------------
-starts = json.load(open(f'{P}/voix2/starts.json'))
+starts = json.load(open(f'{P}/voix3/starts.json'))
 voice = np.zeros((N, 2), np.float32)
 for lid, t0 in starts.items():
-    vo, sr = sf.read(f'{P}/voix2/{lid}.wav', dtype='float32')
+    vo, sr = sf.read(f'{P}/voix3/{lid}.wav', dtype='float32')
     assert sr == SR, sr
     if vo.ndim > 1: vo = vo.mean(1)
     vo = hp(vo, 80).astype(np.float32); vo = compress(vo, thr=.18, ratio=3.0)
