@@ -23,145 +23,181 @@ mais son histoire, elle,
 a pris des années.
 
 7
-00:00:13,290 --> 00:00:14,940
-À la fin des années 1920,
+00:00:13,450 --> 00:00:14,790
+La légende la plus connue
 
 8
-00:00:15,000 --> 00:00:15,660
-à Paris,
+00:00:14,850 --> 00:00:17,150
+nous emmène à Florence, vers 1919,
 
 9
-00:00:15,720 --> 00:00:17,000
-plusieurs recettes circulent,
+00:00:17,210 --> 00:00:18,800
+au Caffè Casoni.
 
 10
-00:00:17,060 --> 00:00:17,980
-chacune à sa façon.
+00:00:19,150 --> 00:00:20,610
+Le comte Camillo Negroni
 
 11
-00:00:18,410 --> 00:00:20,090
-Il faudra attendre 1947
+00:00:20,670 --> 00:00:23,250
+y demande au barman, Fosco Scarselli,
 
 12
-00:00:20,150 --> 00:00:21,830
-pour que la recette et son nom
+00:00:23,310 --> 00:00:24,890
+de corser son Americano :
 
 13
-00:00:21,890 --> 00:00:23,330
-soient publiés pour la première fois,
+00:00:24,950 --> 00:00:26,810
+du gin à la place de l’eau gazeuse.
 
 14
-00:00:23,390 --> 00:00:24,300
-en Italie.
+00:00:27,100 --> 00:00:28,170
+Et une tranche d’orange,
 
 15
-00:00:25,540 --> 00:00:27,610
-Sa catégorie : short drink.
+00:00:28,230 --> 00:00:30,330
+au lieu du citron, pour le distinguer.
 
 16
-00:00:27,670 --> 00:00:28,990
-Trois fois trente millilitres,
+00:00:32,490 --> 00:00:34,140
+À la fin des années 1920,
 
 17
-00:00:29,050 --> 00:00:30,250
-quatre-vingt-dix au total,
+00:00:34,200 --> 00:00:34,860
+à Paris,
 
 18
-00:00:30,310 --> 00:00:31,660
-sous la barre des dix centilitres.
+00:00:34,920 --> 00:00:36,200
+plusieurs recettes circulent,
 
 19
-00:00:32,200 --> 00:00:34,240
-Son type : before dinner.
+00:00:36,260 --> 00:00:37,180
+chacune à sa façon.
 
 20
-00:00:34,300 --> 00:00:36,140
-Un apéritif, plus ou moins amer,
+00:00:37,610 --> 00:00:39,290
+Il faudra attendre 1947
 
 21
-00:00:36,200 --> 00:00:37,550
-à servir avant le repas.
+00:00:39,350 --> 00:00:41,030
+pour que la recette et son nom
 
 22
-00:00:38,500 --> 00:00:40,310
-Sa verrerie : le Rocks.
+00:00:41,090 --> 00:00:42,530
+soient publiés pour la première fois,
 
 23
-00:00:40,370 --> 00:00:41,590
-Un verre bas et large,
+00:00:42,590 --> 00:00:43,500
+en Italie.
 
 24
-00:00:41,650 --> 00:00:42,450
-pour les short drinks
+00:00:44,740 --> 00:00:46,810
+Sa catégorie : short drink.
 
 25
-00:00:42,510 --> 00:00:43,550
-servis sur glace.
+00:00:46,870 --> 00:00:48,190
+Trois fois trente millilitres,
 
 26
-00:00:44,390 --> 00:00:46,280
-Sa technique : le direct.
+00:00:48,250 --> 00:00:49,450
+quatre-vingt-dix au total,
 
 27
-00:00:46,340 --> 00:00:47,320
-On mire le verre,
+00:00:49,510 --> 00:00:50,860
+sous la barre des dix centilitres.
 
 28
-00:00:47,380 --> 00:00:48,200
-on le remplit de glace,
+00:00:51,400 --> 00:00:53,440
+Son type : before dinner.
 
 29
-00:00:48,260 --> 00:00:49,160
-et on le rafraîchit
+00:00:53,500 --> 00:00:55,340
+Un apéritif, plus ou moins amer,
 
 30
-00:00:49,220 --> 00:00:50,390
-à la cuillère de bar.
+00:00:55,400 --> 00:00:56,750
+à servir avant le repas.
 
 31
-00:00:50,510 --> 00:00:51,290
-On égoutte,
+00:00:57,700 --> 00:00:59,510
+Sa verrerie : le Rocks.
 
 32
-00:00:51,350 --> 00:00:52,910
-on complète de glace si besoin,
+00:00:59,570 --> 00:01:00,790
+Un verre bas et large,
 
 33
-00:00:52,970 --> 00:00:53,910
-on verse les ingrédients…
+00:01:00,850 --> 00:01:01,650
+pour les short drinks
 
 34
-00:00:53,970 --> 00:00:55,190
-et on mélange.
+00:01:01,710 --> 00:01:02,750
+servis sur glace.
 
 35
-00:00:55,510 --> 00:00:57,300
-Une demi-tranche d’orange pour finir.
+00:01:03,590 --> 00:01:05,480
+Sa technique : le direct.
 
 36
-00:00:58,210 --> 00:01:00,260
-Son équilibre : trois parts égales.
+00:01:05,540 --> 00:01:06,520
+On mire le verre,
 
 37
-00:01:00,320 --> 00:01:01,420
-La force du gin,
+00:01:06,580 --> 00:01:07,400
+on le remplit de glace,
 
 38
-00:01:01,480 --> 00:01:02,820
-la rondeur du vermouth,
+00:01:07,460 --> 00:01:08,360
+et on le rafraîchit
 
 39
-00:01:02,880 --> 00:01:04,090
-l’amertume du bitter.
+00:01:08,420 --> 00:01:09,590
+à la cuillère de bar.
 
 40
-00:01:04,580 --> 00:01:05,930
-Le résultat : un cocktail
+00:01:09,710 --> 00:01:10,490
+On égoutte,
 
 41
-00:01:05,990 --> 00:01:08,190
-puissant, vineux et amer,
+00:01:10,550 --> 00:01:12,110
+on complète de glace si besoin,
 
 42
-00:01:08,250 --> 00:01:09,850
+00:01:12,170 --> 00:01:13,110
+on verse les ingrédients…
+
+43
+00:01:13,170 --> 00:01:14,390
+et on mélange.
+
+44
+00:01:14,710 --> 00:01:16,500
+Une demi-tranche d’orange pour finir.
+
+45
+00:01:17,410 --> 00:01:19,460
+Son équilibre : trois parts égales.
+
+46
+00:01:19,520 --> 00:01:20,620
+La force du gin,
+
+47
+00:01:20,680 --> 00:01:22,020
+la rondeur du vermouth,
+
+48
+00:01:22,080 --> 00:01:23,290
+l’amertume du bitter.
+
+49
+00:01:23,780 --> 00:01:25,130
+Le résultat : un cocktail
+
+50
+00:01:25,190 --> 00:01:27,390
+puissant, vineux et amer,
+
+51
+00:01:27,450 --> 00:01:29,050
 à vingt-six pour cent d’alcool.

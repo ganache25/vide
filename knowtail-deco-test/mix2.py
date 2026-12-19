@@ -13,6 +13,9 @@ DUR, ev = EV['dur'], EV['ev']
 N = int(DUR * SR) + SR
 S.seed(7)
 at = lambda typ: [e for e in ev if e['type'] == typ]
+# the Florence legend is inserted at INS: hard-coded times of the base cut after INS move by D
+_ins = at('insert'); INS, DL = (_ins[0]['t'], _ins[0]['d']) if _ins else (1e9, 0)
+sh = lambda t: t if t < INS else t + DL
 
 # ---------------- the Knowtail jingle (STYLE.md §7: same notes at every open) ----------------
 def jingle(t0, reverse=False):
@@ -36,18 +39,18 @@ prog = [('F2', ['A3', 'C4', 'E4']), ('D2', ['F3', 'A3', 'C4']), ('G2', ['F3', 'B
 walk = {'F2': ['F2', 'A2', 'C3', 'E3'], 'D2': ['D2', 'F2', 'A2', 'C3'], 'G2': ['G2', 'Bb2', 'D3', 'F3'], 'C2': ['C2', 'E2', 'G2', 'Bb2'],
         'Bb1': ['Bb1', 'D2', 'F2', 'Ab2'], 'A1': ['A1', 'C#2', 'E2', 'G2']}
 t, i = 3.05, 0
-while t < 18.3:
+while t < sh(18.3):
     root, ch = prog[i % len(prog)]
     for k, n in enumerate(walk.get(root, walk['F2'])):
         tt = t + k * b
-        if tt < 18.3: music.append((tt, 'jazz_bass', n, b * .9, .55, -.15))
+        if tt < sh(18.3): music.append((tt, 'jazz_bass', n, b * .9, .55, -.15))
     for k in (1, 3):
         tt = t + k * b
-        if tt < 18.3:
+        if tt < sh(18.3):
             for j, n in enumerate(ch): music.append((tt + j * .012, 'piano', n, b * .7, .30, .1 + j * .05))
     for k in range(4):
         tt = t + k * b
-        if tt < 18.3 and k % 2: music.append((tt, 'snare', 'off', None, .12, .3))   # brushed backbeat
+        if tt < sh(18.3) and k % 2: music.append((tt, 'snare', 'off', None, .12, .3))   # brushed backbeat
     t += bar; i += 1
 
 # muted trumpet commentary, only in the gaps of the voice
@@ -66,17 +69,17 @@ music.append((LAND, 'clarinet', 'A4', 2.0, .45, .2))
 R = at('reveal')[0]['t']
 for k, n in enumerate(['F3', 'A3', 'C4', 'E4', 'G4', 'A4', 'C5']): music.append((R + k * .09, 'piano', n, 1.2, .32, -.2 + k * .06))
 for k, (root, ch) in enumerate([('F2', ['A3', 'C4', 'E4']), ('Bb1', ['D4', 'F4', 'A4']), ('C2', ['E3', 'Bb3', 'D4'])]):
-    tt = 20.9 + k * bar * .5
+    tt = sh(20.9) + k * bar * .5
     music.append((tt, 'jazz_bass', root, bar * .5, .5, -.15))
     for j, n in enumerate(ch): music.append((tt + j * .015, 'piano', n, bar * .45, .26, .1))
-music.append((20.9, 'clarinet', 'C5', 2.4, .32, .2))
+music.append((sh(20.9), 'clarinet', 'C5', 2.4, .32, .2))
 for k, (root, ch) in enumerate([('F2', ['A3', 'C4', 'E4']), ('D2', ['F3', 'A3', 'C4'])]):
-    tt = 23.4 + k * bar * .5
+    tt = sh(23.4) + k * bar * .5
     music.append((tt, 'jazz_bass', root, bar * .5, .45, -.15))
     for j, n in enumerate(ch): music.append((tt + j * .015, 'piano', n, bar * .45, .24, .1))
 
 # ---------------- act 2: the same foxtrot, lighter (no snare under the technique, so the foley reads) ----------------
-A2 = [25.6, 70.6]
+A2 = [sh(25.6), sh(70.6)]
 t, i = A2[0], 0
 while t < A2[1]:
     root, ch = prog[i % len(prog)]
@@ -89,7 +92,7 @@ while t < A2[1]:
             for j, n in enumerate(ch): music.append((tt + j * .012, 'piano', n, b * .7, .26, .1 + j * .05))
     for k in (1, 3):
         tt = t + k * b
-        if tt < A2[1] and not (43.95 < tt < 57.7): music.append((tt, 'snare', 'off', None, .1, .3))
+        if tt < A2[1] and not (sh(43.95) < tt < sh(57.7)): music.append((tt, 'snare', 'off', None, .1, .3))
     t += bar; i += 1
 # a muted-trumpet turn in each gap between chapters
 for e in at('fill'):
@@ -99,6 +102,10 @@ for e in at('fill'):
 for e in at('chime'): music.append((e['t'], 'glockenspiel', 'G5', 1.2, .4, .1)); music.append((e['t'], 'glockenspiel', 'C6', 1.2, .3, -.1))
 for e in at('limit'): music.append((e['t'], 'glockenspiel', 'E6', .9, .35, 0))
 for e in at('wedge'): music.append((e['t'], 'piano', ['F4', 'A4', 'C5'][e['i']], .9, .2, (e['i'] - 1) * .4))
+for e in at('swap'):
+    for n, v in [('Bb1', .4), ('Bb2', .35), ('D4', .28), ('F4', .28), ('A4', .26)]: music.append((e['t'], 'piano', n, 1.8, v, 0))
+    music.append((e['t'] + .05, 'glockenspiel', 'F6', .9, .32, .2))
+for e in at('card'): music.append((e['t'], 'piano', 'A5', .6, .25, .3))
 TAV = at('tav')[0]['t']
 for n, v in [('F1', .45), ('F2', .4), ('A3', .3), ('C4', .3), ('E4', .3), ('A4', .28)]: music.append((TAV, 'piano', n, 2.4, v, 0))
 music.append((TAV, 'clarinet', 'C5', 2.2, .3, .2))
@@ -131,6 +138,9 @@ for e in at('clock'):
 for e in at('draw'): add(fx, whoosh(.25, .12), e['t'] - .05, 1, -.2)
 for e in at('wedge'): add(fx, whoosh(.3, .06), e['t'] - .05, 1, (e['i'] - 1) * .5)
 for e in at('limit'): add(fx, norm(click(.7, 1), .2), e['t'], 1, 0)
+for e in at('whoosh2'): add(fx, whoosh(.5, .16), e['t'], 1, 0)
+for e in at('zest_off'): add(fx, whoosh(.25, .1), e['t'], 1, .4)
+for e in at('card'): add(fx, whoosh(.3, .1), e['t'], 1, .3)
 add(fx, crash(.07), TAV, 1, 0)
 for e in at('doors_close'): add(fx, whoosh(.4, .35), e['t'], 1, 0); add(fx, thump(.5, 60), e['t'] + .3, 1, 0)
 for e in at('doors_open'): add(fx, whoosh(.5, .3), e['t'], 1, 0); add(fx, creak(.12), e['t'], 1, .2)
@@ -146,7 +156,9 @@ add(fx, clink(.22, 3600), 1.15, 1, .25)
 starts = json.load(open(f'{P}/voix3/starts.json'))
 voice = np.zeros((N, 2), np.float32)
 for lid, t0 in starts.items():
-    vo, sr = sf.read(f'{P}/voix3/{lid}.wav', dtype='float32')
+    f = f'{P}/voix3/{lid}.wav'
+    if not os.path.exists(f): f = f'{P}/voix3/temp/{lid}.wav'   # placeholder until the ElevenLabs line exists
+    vo, sr = sf.read(f, dtype='float32')
     assert sr == SR, sr
     if vo.ndim > 1: vo = vo.mean(1)
     vo = hp(vo, 80).astype(np.float32); vo = compress(vo, thr=.18, ratio=3.0)

@@ -6,14 +6,14 @@ import * as D from './engine/deco.js';
 import * as T from './engine/type.js';
 import * as B from './engine/bulbs.js';
 import { K, ground } from './knowtail.js';
-import { coupe, rocks } from './glass.js';
+import { coupe, rocks, lemonTwist } from './glass.js';
 const { C, seg, ss, eo, eio, ei, back, lerp, clamp, mix, rgba, TAU } = D;
 
-export const W = 1080, H = 1920, DUR = 77.0;
+export const W = 1080, H = 1920, DUR0 = 77.0;   // DUR0: the cut without the Florence legend (see the end of the file)
 const CX = W / 2;
 
 // ---------- subtitles (film time): one card = one line of text ----------
-export const SUBS = [
+const SUBS0 = [
   [3.65, 4.90, 'Un tiers de gin.'],
   [4.96, 6.54, 'Un tiers de vermouth rouge.'],
   [6.60, 7.88, 'Un tiers de bitter.'],
@@ -84,7 +84,7 @@ const ROLE_LBL = ['FORCE', 'RONDEUR', 'AMERTUME'], ING = ['GIN', 'VERMOUTH', 'BI
 const BLEND = [64.70, 65.80], TASTE = [66.03, 67.07, 67.61], TAV = 68.40;
 const WORD = 72.30, TAG = 73.40, OUT = [75.6, 76.7];
 
-export function events() {
+function events0() {
   const ev = [];
   ev.push({ t: 0.0, type: 'jingle' }, { t: 1.15, type: 'ting' });
   ev.push({ t: 3.05, type: 'doors_open' });
@@ -553,7 +553,7 @@ function balance(g, t) {
 
 // ---------- the film ----------
 const ACT2 = [category, type, glassware, technique, balance];
-export function renderFilm(g, t) {
+function renderMain(g, t) {
   if (t < 3.05) { ident(g, t, seg(t, .1, 2.9)); }
   else if (t < 3.75) {
     thirds(g, t);
@@ -577,14 +577,10 @@ export function renderFilm(g, t) {
     const out = ss(seg(t, OUT[0], OUT[1]));
     if (out > 0) { g.save(); g.globalAlpha = out * .96; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); D.glow(g, CX, 870, 220 * (1 - out * .6), K.coupe, .5 * out * (1 - seg(t, 76.5, 76.95))); }
   }
-  for (const [a, b, txt] of SUBS) {
-    if (t < a - .05 || t > b + .25) continue;
-    T.subtitleCard(g, txt, { cx: CX, cy: 1610, size: 42, maxW: 1020, p: seg(t, a - .05, a + .2), out: seg(t, b, b + .25) });
-  }
 }
 
 // on-screen text for readcheck (subtitles are checked from the .srt)
-export function texts(t) {
+function texts0(t) {
   const o = [], on = (id, text, a, b, box, pass = false) => { if (t >= a && t < b) o.push({ id, text, x0: box[0], y0: box[1], x1: box[2], y1: box[3], pass }); };
   on('word0', 'Knowtail L’ATELIER DU BARMAN', 2.2, 3.05, [200, 1210, 880, 1520], true);
   on('title1', 'Negroni', 8.77, DOORS_A[0], [300, 230, 780, 370]);
@@ -609,7 +605,187 @@ export function texts(t) {
   ROLE.forEach((s, i) => on('role' + i, ING[i] + ' ' + ROLE_LBL[i], s + .3, BLEND[1], [60, 600, 1020, 1380]));
   on('taste', 'Puissant Vineux Amer', TASTE[2] + .3, CLOSE[0], [140, 1380, 940, 1460]);
   on('tav', '26% ALCOOL', TAV + .4, CLOSE[0], [410, 800, 670, 1060]);
-  on('word', 'Knowtail L’ATELIER DU BARMAN', CLOSE[1], DUR, [200, 1210, 880, 1520]);
-  on('health', 'L’abus d’alcool est dangereux pour la santé, à consommer avec modération.', 73.2, DUR, [200, 1615, 880, 1685], true);
+  on('word', 'Knowtail L’ATELIER DU BARMAN', CLOSE[1], DUR0, [200, 1210, 880, 1520]);
+  on('health', 'L’abus d’alcool est dangereux pour la santé, à consommer avec modération.', 73.2, DUR0, [200, 1615, 880, 1685], true);
   return o;
+}
+
+// =====================================================================================
+// THE FLORENCE LEGEND · inserted while the doors are shut after « son histoire » (old time INS)
+// Everything of the base cut after INS plays DL seconds later. FL holds the beats of the three new lines (h1–h3):
+// re-time them here when the voice changes (film time).
+// =====================================================================================
+const INS = 11.8, DL = 19.2;
+export const DUR = DUR0 + DL;
+const FL = {
+  h1: 13.45, flor: 15.49, y1919: 16.55, casoni: 18.21,
+  h2: 19.15, comte: 19.33, barman: 21.43, americano: 24.05, gin: 25.13, eau: 26.05,
+  h3: 27.10, orange: 27.85, citron: 28.93, end: INS + DL,
+};
+const FL_SUBS = [
+  [13.45, 14.79, 'La légende la plus connue'],
+  [14.85, 17.15, 'nous emmène à Florence, vers 1919,'],
+  [17.21, 18.80, 'au Caffè Casoni.'],
+  [19.15, 20.61, 'Le comte Camillo Negroni'],
+  [20.67, 23.25, 'y demande au barman, Fosco Scarselli,'],
+  [23.31, 24.89, 'de corser son Americano :'],
+  [24.95, 26.81, 'du gin à la place de l’eau gazeuse.'],
+  [27.10, 28.17, 'Et une tranche d’orange,'],
+  [28.23, 30.33, 'au lieu du citron, pour le distinguer.'],
+];
+const shiftT = t => (t < INS ? t : t + DL);
+const SUB_SPLIT = 13.15;   // the cards of b1 (« …a pris des années ») stay: its voice is not moved, only the lines from c1 on
+export const SUBS = [...SUBS0.filter(s => s[0] < SUB_SPLIT), ...FL_SUBS, ...SUBS0.filter(s => s[0] >= SUB_SPLIT).map(([a, b, x]) => [a + DL, b + DL, x])];
+const FIRENZE_T = [0, 1, 2, 3, 4, 5, 6].map(i => FL.flor + i * .07);
+
+export function events() {
+  const ev = events0().map(e => ({ ...e, t: shiftT(e.t) }));
+  ev.push({ t: INS, type: 'insert', d: DL });
+  ev.push({ t: INS + .05, type: 'doors_open' }, { t: FL.end - .35, type: 'doors_close' });
+  FIRENZE_T.forEach((t, i) => ev.push({ t, type: 'bulb', i, note: ['D5', 'F5', 'A5', 'Bb5', 'A5', 'D6', 'F6'][i], v: .42 }));
+  ev.push({ t: FL.y1919 - .3, type: 'badge' }, { t: FL.casoni - .4, type: 'sheen' });
+  ev.push({ t: FL.h2 - .2, type: 'whoosh2' }, { t: FL.comte, type: 'title' }, { t: FL.barman, type: 'card' });
+  ev.push({ t: FL.gin, type: 'swap' }, { t: FL.orange - .35, type: 'zest_off' }, { t: FL.orange, type: 'orange' });
+  return ev.sort((a, b) => a.t - b.t);
+}
+
+// a Florentine skyline: tiled roofs, a ribbed dome on its drum, a bell tower, a crenellated palace tower (generic shapes)
+function firenze(g, base, a) {
+  if (a <= 0) return;
+  const back = '#3A1426', front = '#2A0E1C';
+  const draw = (pts, col) => { D.airbrush(g, pts, { base: col, dir: -2.3, rim: 1.4, alpha: a }); D.gline(g, pts, { w: 1, alpha: .5 * a }); };
+  // the palace tower (left)
+  const px = CX - 330;
+  draw([[px - 140, base], [px - 140, base - 250], [px + 140, base - 250], [px + 140, base]], back);
+  const tw = [[px - 34, base - 250], [px - 34, base - 560]];
+  for (let i = 0; i < 5; i++) { const x = px - 46 + i * 23; tw.push([x, base - 560], [x, base - 590], [x + 12, base - 590], [x + 12, base - 560]); }
+  tw.push([px + 46, base - 560], [px + 34, base - 560], [px + 34, base - 250]);
+  draw(tw, back);
+  // the bell tower
+  const bx = CX - 130;
+  draw([[bx - 36, base], [bx - 36, base - 600], [bx - 44, base - 600], [bx - 44, base - 616], [bx + 44, base - 616], [bx + 44, base - 600], [bx + 36, base - 600], [bx + 36, base]], back);
+  // the dome: drum, pointed ribbed dome, lantern
+  const dx = CX + 250, dr = 170, drumY = base - 230;
+  const dome = [[dx - dr - 20, base], [dx - dr - 20, drumY], [dx - dr, drumY]];
+  for (let i = 0; i <= 24; i++) { const k = i / 24, ang = Math.PI * k; dome.push([dx - Math.cos(ang) * dr, drumY - Math.pow(Math.sin(ang), .8) * dr * 1.25 - (k > .42 && k < .58 ? 6 : 0)]); }
+  dome.push([dx + dr, drumY], [dx + dr + 20, drumY], [dx + dr + 20, base]);
+  draw(dome, back);
+  for (const k of [-.55, 0, .55]) D.gline(g, [[dx + k * dr, drumY], [dx + k * dr * .25, drumY - dr * 1.2]], { w: 1.4, alpha: .6 * a });
+  draw([[dx - 16, drumY - dr * 1.24], [dx - 16, drumY - dr * 1.24 - 60], [dx, drumY - dr * 1.24 - 80], [dx + 16, drumY - dr * 1.24 - 60], [dx + 16, drumY - dr * 1.24]], back);
+  // tiled roofs in front
+  let x = -20, i = 0;
+  while (x < W + 20) {
+    const w = 120 + 90 * D.hash(i * 7.3 + 5), h = 90 + 110 * D.hash(i * 3.1 + 5);
+    draw([[x, base + 40], [x, base + 40 - h], [x + w * .5, base + 40 - h - 34], [x + w, base + 40 - h], [x + w, base + 40]], front);
+    for (let k = 0; k < 3; k++) if (D.hash(i * 11 + k) > .45) { g.save(); g.globalAlpha *= a * .85; g.fillStyle = C.bulb; g.fillRect(x + w * (.2 + .25 * k), base + 40 - h * .55, 6, 10); g.restore(); }
+    x += w + 4; i++;
+  }
+}
+let FSIGN = null;
+function florenceA(g, t) {
+  bg(g);
+  D.sunburst(g, CX, 1080, { rays: 60, r0: 0, r1: 1700, mode: 'wedges', colorA: rgba('#C2683A', .09) });
+  const sky = g.createLinearGradient(0, 600, 0, 1180); sky.addColorStop(0, 'rgba(194,104,58,0)'); sky.addColorStop(1, 'rgba(194,104,58,.32)'); g.fillStyle = sky; g.fillRect(0, 600, W, 600);
+  firenze(g, 1180, ss(seg(t, INS + .1, INS + 1.1)));
+  FSIGN = FSIGN || B.buildSign('FIRENZE', { size: 200, spacing: 19 });
+  const s = 880 / FSIGN.w;
+  B.drawSign(g, FSIGN, CX - FSIGN.w * s / 2, 200, s, { lit: B.litSequence(t, FIRENZE_T, { chaseFrom: FL.flor + 1.2, chaseSpeed: 12 }) });
+  const bp = seg(t, FL.y1919 - .3, FL.y1919 + .45);
+  if (bp > 0) T.yearBadge(g, '1919', CX, 620, 92, { p: bp });
+  D.gline(g, [[60, 1490], [W - 60, 1490]], { w: 3 }); D.gline(g, [[90, 1504], [W - 90, 1504]], { w: 1.2 });
+  D.fishScale(g, 60, 1510, W - 120, 220, 26, { stroke: rgba(C.gold1, .25), fillA: C.panelB, fillB: C.panelA });
+  T.titleBar(g, 'Caffè Casoni', CX, 1350, { p: seg(t, FL.casoni - .6, FL.casoni + .5), size: 76, track: 2, sub: 'FLORENCE', subSize: 24, sheen: .45, wings: false, pad: 56 });
+}
+function coronet(g, cx, cy, p) {
+  if (p <= 0) return;
+  g.save(); g.globalAlpha *= ss(p);
+  const w = 74, h = 54;
+  const pts = [[cx - w, cy], [cx - w, cy - h * .45]];
+  for (let i = 0; i < 5; i++) { const x = cx - w + (i + .5) * w * 2 / 5; pts.push([x - w * .2, cy - h * .45], [x, cy - h], [x + w * .2, cy - h * .45]); }
+  pts.push([cx + w, cy - h * .45], [cx + w, cy], [cx - w, cy]);
+  g.fillStyle = D.goldFlat(g, cx, cy - h / 2, w); g.fill(D.toPath(pts, true));
+  D.gline(g, pts, { w: 1.6, closed: true });
+  for (let i = 0; i < 5; i++) { const x = cx - w + (i + .5) * w * 2 / 5; g.beginPath(); g.arc(x, cy - h - 8, 8, 0, TAU); g.fillStyle = C.ivory; g.fill(); }
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(cx + (i - 1) * 46, cy - h * .22, 7, 0, TAU); g.fillStyle = '#B3122C'; g.fill(); }
+  g.restore();
+}
+function florenceB(g, t) {
+  bg(g);
+  D.sunburst(g, CX, 980, { rays: 72, r0: 0, r1: 1800, mode: 'wedges', colorA: rgba(C.gold1, .06) });
+  D.chevrons(g, 0, W, 1530, { n: 9, h: 18, rows: 2, gap: 14, color: rgba(C.gold1, .22) });
+  coronet(g, CX, 170, seg(t, FL.comte - .2, FL.comte + .4));
+  T.titleBar(g, 'Comte Negroni', CX, 320, { p: seg(t, FL.comte - .2, FL.comte + 1.1), size: 92, track: 2, sub: 'CAFFÈ CASONI · FLORENCE 1919', subSize: 24, sheen: .45, wings: false, pad: 60 });
+  // his Americano: bitter, vermouth and soda (bubbles), a lemon twist → gin instead of soda, an orange instead of the lemon
+  const gx = 340, baseY = 1200, GW = 380, GH = 360, top = baseY - GH, lift = ss(seg(t, FL.h2, FL.h2 + .6));
+  D.gline(g, [[gx - 240, baseY + 26], [gx + 240, baseY + 26]], { w: 3, alpha: lift });
+  const sw = ss(seg(t, FL.gin, FL.gin + .6));
+  const col = mix('#D0283A', '#B3122C', sw);
+  const od = t < FL.orange - .22 ? null : (t < FL.orange ? -700 * (1 - ei(seg(t, FL.orange - .22, FL.orange))) : -16 * Math.sin(seg(t, FL.orange, FL.orange + .4) * Math.PI));
+  g.save(); g.globalAlpha *= lift; g.translate(0, (1 - lift) * 40);
+  const r = rocks(g, gx, baseY, GW, GH, { color: col, core: '#FF6A4D', level: .72, orange: od !== null, orangeDY: od ?? 0, liqA: lerp(.78, .93, sw) });
+  // soda bubbles, gone once the gin replaces the soda
+  const ba = 1 - sw;
+  if (ba > 0) for (let i = 0; i < 16; i++) {
+    const ph = (t * .55 + D.hash(i * 3.7)) % 1, bx = gx + (D.hash(i * 9.1) - .5) * GW * .7, by = lerp(baseY - GH * .2, r.ly + 10, ph);
+    g.beginPath(); g.arc(bx + Math.sin(t * 4 + i) * 3, by, 3 + 3 * D.hash(i), 0, TAU); g.strokeStyle = rgba('#FFE9E0', .6 * ba * Math.sin(ph * Math.PI)); g.lineWidth = 1.4; g.stroke();
+  }
+  g.restore();
+  // the lemon twist on the rim, flicked off before the orange lands
+  const zo = seg(t, FL.orange - .35, FL.orange - .05);
+  if (zo < 1) { g.save(); g.globalAlpha *= lift * (1 - zo); lemonTwist(g, gx + GW * .42 + zo * 160, top + 8 - ei(zo) * 260, 54); g.restore(); }
+  if (od !== null && t > FL.orange - .02 && t < FL.orange + .35) D.sparkle(g, gx - 60, r.ly - 20, 30 * Math.sin(seg(t, FL.orange - .02, FL.orange + .35) * Math.PI));
+  // the recipe card: AMERICANO → NEGRONI, the soda struck through, GIN in gold
+  const ca = ss(seg(t, FL.barman - .4, FL.barman + .1)), cx = 800;
+  if (ca > 0) {
+    g.save(); g.globalAlpha *= ca;
+    const card = D.rectPts(cx - 190, 640, 380, 580); g.fillStyle = rgba(C.panelB, .85); g.fill(D.toPath(card, true));
+    D.gline(g, card, { w: 2.2 }); D.gline(g, D.rectPts(cx - 176, 654, 352, 552), { w: 1 });
+    D.fan(g, cx, 640, 30, { a0: Math.PI, a1: TAU, ribs: 7, fill: C.gold1, ring: .3 });
+    g.restore();
+    goldWord(g, 'Americano', cx, 760, 58, ca * (1 - sw));
+    goldWord(g, 'Negroni', cx, 760, 62, ca * sw);
+    if (sw > 0 && sw < 1) D.glow(g, cx, 740, 200, C.glowCol, .3 * Math.sin(sw * Math.PI));
+    D.gline(g, [[cx - 120, 800], [cx + 120, 800]], { w: 1.6, alpha: ca });
+    ['BITTER', 'VERMOUTH', 'EAU GAZEUSE'].forEach((row, i) => {
+      const ra = ss(seg(t, FL.barman - .25 + i * .15, FL.barman + .1 + i * .15)) * (i === 2 ? 1 - .65 * sw : 1);
+      plainText(g, row, cx, 890 + i * 84, { size: 34, font: 'Josefin', weight: 600, color: C.ivory, track: 5, alpha: ra });
+    });
+    const st = eo(seg(t, FL.gin - .05, FL.gin + .3));
+    if (st > 0) D.gline(g, [[cx - 150, 1046], [cx - 150 + 300 * st, 1046]], { w: 3, color: '#E8566B' });
+    const gp = back(seg(t, FL.gin + .1, FL.gin + .5));
+    if (gp > 0) { D.glow(g, cx, 1130, 120, C.glowCol, .3 * flash(t, FL.gin + .1, .8)); goldWord(g, 'Gin', cx, 1160, 74 * clamp(gp, 0, 1.2), 1); }
+  }
+}
+function florence(g, t) {
+  const cut = FL.h2 - .2, x = ss(seg(t, cut - .2, cut + .4));
+  if (x < 1) florenceA(g, t);
+  if (x > 0) { const [c, h] = layer('florB'); florenceB(h, t); g.save(); g.globalAlpha = x; g.drawImage(c, 0, 0); g.restore(); }
+  doorLeaves(g, Math.max(1 - seg(t, INS + .05, INS + .5), seg(t, FL.end - .35, FL.end - .05)));
+}
+
+export function renderFilm(g, t) {
+  if (t >= INS && t < FL.end) florence(g, t);
+  else renderMain(g, t < INS ? t : t - DL);
+  for (const [a, b, txt] of SUBS) {
+    if (t < a - .05 || t > b + .25) continue;
+    T.subtitleCard(g, txt, { cx: CX, cy: 1610, size: 42, maxW: 1020, p: seg(t, a - .05, a + .2), out: seg(t, b, b + .25) });
+  }
+}
+
+export function texts(t) {
+  if (t >= INS && t < FL.end) {
+    const o = [], on = (id, text, a, b, box, pass = false) => { if (t >= a && t < b) o.push({ id, text, x0: box[0], y0: box[1], x1: box[2], y1: box[3], pass }); };
+    const cut = FL.h2 - .2, endB = FL.end - .35;
+    on('firenze', 'FIRENZE', FL.flor + .4, cut, [100, 200, 980, 460]);
+    on('y1919', '1919', FL.y1919 + .3, cut, [440, 520, 640, 720]);
+    on('casoni', 'Caffè Casoni FLORENCE', FL.casoni + .3, cut, [280, 1270, 800, 1430], true);   // stays under the count's title
+    on('comte', 'Comte Negroni CAFFÈ CASONI · FLORENCE 1919', FL.comte + 1.0, endB, [180, 220, 900, 420]);
+    on('amer', 'Americano', FL.barman, FL.gin, [640, 700, 960, 780]);
+    on('rows', 'BITTER VERMOUTH EAU GAZEUSE', FL.barman + .3, FL.gin, [640, 850, 960, 1060]);
+    on('negr', 'Negroni', FL.gin + .5, endB, [640, 700, 960, 780]);
+    on('gin', 'Gin', FL.gin + .5, endB, [700, 1090, 900, 1180]);
+    return o;
+  }
+  const o = texts0(t < INS ? t : t - DL);
+  return o.map(e => ({ ...e }));
 }

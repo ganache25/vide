@@ -94,7 +94,7 @@ export function rocks(g, cx, baseY, W, H, o = {}) {
   if (ice) [[-.17, -.02, .26, .3], [.15, .05, .24, -.25], [.02, .22, .22, .12]].forEach(([dx, dy, s, r], i) => iceCube(g, cx + dx * W, Math.min(ly, floorY - W * .12) + dy * W + iceDY * (1 + .35 * i), s * W, r + iceDY * .0008 * (i - 1), color));
   // liquid surface
   if (level > .01) {
-  g.save(); g.globalAlpha = .55; g.fillStyle = mix(color, core, .5); g.fill(toPath(ell(cx, ly, L(ly) * inner, ry * .9), true)); g.restore();
+  g.save(); g.globalAlpha *= .55; g.fillStyle = mix(color, core, .5); g.fill(toPath(ell(cx, ly, L(ly) * inner, ry * .9), true)); g.restore();
   gline(g, ell(cx, ly, L(ly) * inner, ry * .9, Math.PI * .02, Math.PI * .98, 40), { w: 1.3, color: mix(core, '#ffffff', .5) });
   }
   // heavy base: refracted bands
