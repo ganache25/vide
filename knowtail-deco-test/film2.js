@@ -248,7 +248,7 @@ function thirds(g, t) {
   T.goldText(g, 'ml', CX + 364, 1270, { size: 26, font: 'Josefin', weight: 600, alpha: lift * .7, shadow: false });
   if (od !== null && t > 9.15 && t < 9.5) D.sparkle(g, CX - 90, 965, 30 * Math.sin(seg(t, 9.15, 9.5) * Math.PI));
   g.restore();
-  hookTitle(g, t);
+  T.titleBar(g, 'Negroni', CX, 300, { p: seg(t, 7.75, 8.95), size: 112, track: 2, sheen: .45, wings: false, pad: 70 });
 }
 
 // ---------- 3 · Paris, the 1920s ----------
@@ -553,15 +553,11 @@ function balance(g, t) {
 
 // ---------- the film ----------
 const ACT2 = [category, type, glassware, technique, balance];
-// the hook: the cocktail's name is on screen from the very first frame, and stays through the three thirds
-function hookTitle(g, t) {
-  T.titleBar(g, 'Negroni', CX, 300, { p: 1, size: 112, track: 2, sheen: t < 3 ? lerp(-.2, 1.2, seg(t, .3, 1.5)) : .45, wings: false, pad: 70 });
-}
 function renderMain(g, t) {
-  if (t < 3.05) { ident(g, t, seg(t, .1, 2.9)); hookTitle(g, t); }
+  if (t < 3.05) { ident(g, t, seg(t, .1, 2.9)); }
   else if (t < 3.75) {
     thirds(g, t);
-    const [c, h] = layer('ident'); ident(h, t, 1); splitLeaves(g, c, seg(t, 3.05, 3.75)); hookTitle(g, t);
+    const [c, h] = layer('ident'); ident(h, t, 1); splitLeaves(g, c, seg(t, 3.05, 3.75));
   }
   else if (t < DOORS_A[0] + .25) { thirds(g, t); doorLeaves(g, seg(t, DOORS_A[0], DOORS_A[0] + .3)); }
   else if (t < MATCH) { paris(g, t); doorLeaves(g, 1 - seg(t, DOORS_A[1] - .45, DOORS_A[1])); }
@@ -587,7 +583,7 @@ function renderMain(g, t) {
 function texts0(t) {
   const o = [], on = (id, text, a, b, box, pass = false) => { if (t >= a && t < b) o.push({ id, text, x0: box[0], y0: box[1], x1: box[2], y1: box[3], pass }); };
   on('word0', 'Knowtail L’ATELIER DU BARMAN', 2.2, 3.05, [200, 1210, 880, 1520], true);
-  on('title1', 'Negroni', 0, DOORS_A[0], [300, 230, 780, 370]);
+  on('title1', 'Negroni', 8.77, DOORS_A[0], [300, 230, 780, 370]);
   on('ml', '30 60 90 ml', 4.3, DOORS_A[0], [820, 1000, 1000, 1280]);
   on('y1920', '1920', 14.02, MATCH, [440, 540, 640, 740]);
   on('paris', 'PARIS', 15.42, MATCH, [130, 210, 950, 480]);

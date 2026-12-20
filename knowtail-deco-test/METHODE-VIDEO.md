@@ -10,7 +10,6 @@
 3. **L'audio** : l'utilisateur génère une prise complète sur ElevenLabs (voix « Peter – Narrator ») et l'envoie.
 4. **La vidéo, d'un coup** :
    - style Knowtail Deco, format 9:16 ;
-   - le nom du cocktail à l'écran dès la première image, et pendant toute l'ouverture, pour retenir les gens ;
    - la prise découpée aux silences, mots repérés avec Whisper ;
    - chaque animation et chaque sous-titre calés sur leur mot ;
    - musique et bruitages, mixage à −14 LUFS, mention santé à la fin ;
