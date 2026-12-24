@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ganache25.github.io/vide/sitemap.xml
