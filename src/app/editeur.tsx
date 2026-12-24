@@ -52,6 +52,7 @@ const copier = (f: Fiche, nom: string, baseId?: string): Fiche => ({
   variantes: [],
   nb: [],
   categorieOfficielle: undefined,
+  categorieIBA: undefined,
   // La garniture dessinée suit désormais le texte saisi, et non plus la fiche du socle.
   decor: undefined,
   tavOfficiel: undefined,
@@ -258,7 +259,7 @@ export default function Editeur() {
 
   const enregistrer = async () => {
     if (!fiche.nom.trim()) return setErreur('Donnez un nom à la fiche avant de l’enregistrer.');
-    if (!fiche.ingredients.length) return setErreur('Ajoutez au moins un ingrédient.');
+    if (!fiche.ingredients.some((i) => i.nom.trim())) return setErreur('Ajoutez au moins un ingrédient.');
     const propre: Fiche = {
       ...fiche,
       nom: fiche.nom.trim(),
@@ -270,7 +271,7 @@ export default function Editeur() {
     } catch {
       return setErreur('L’enregistrement a échoué : le stockage de l’appareil est indisponible.');
     }
-    if (id) router.back();
+    if (id === propre.id) router.dismissTo(`/fiche/${propre.id}`);
     else router.replace(`/fiche/${propre.id}`);
   };
 
@@ -422,8 +423,8 @@ export default function Editeur() {
           <ChampNombre label="Ratio matière en pourcentage" valeur={fiche.ratio} onChange={(v) => maj({ ratio: v ?? 0 })} />
         </View>
         <P muted>
-          {LIB_CATEGORIE[c.categorie]} · {nombre(c.alcoolPur, 1)} g d’alcool pur ({nombre(c.verresStandard, 1)} verre
-          standard) · ingrédients {euro(c.coutIngredients)} + décoration {euro(c.coutDecoration)} · prix HT{' '}
+          {LIB_CATEGORIE[c.categorie]} · {nombre(c.alcoolPur, 1)} g d’alcool pur ({nombre(c.verresStandard, 1)}{' '}
+          {c.verresStandard >= 2 ? 'verres standard' : 'verre standard'}) · ingrédients {euro(c.coutIngredients)} + décoration {euro(c.coutDecoration)} · prix HT{' '}
           {euro(c.prixHT)} · TVA {c.tva} %
         </P>
       </Card>

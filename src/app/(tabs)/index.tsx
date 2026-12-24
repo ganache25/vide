@@ -47,6 +47,8 @@ export default function Socle() {
     });
   }, [q, cat, meth, base, favoris, partie, iba]);
 
+  const favorisIci = (partie === 'socle' ? COCKTAILS : COCKTAILS_HS).filter((c) => favoris.includes(c.id)).length;
+
   return (
     <Page onglet>
       <View style={s.segment}>
@@ -88,7 +90,7 @@ export default function Socle() {
           ) : (
             CATEGORIES_IBA.map((c) => <Stat key={c} n={String(COCKTAILS_HS.filter((x) => x.categorieIBA === c).length)} l={c.toLowerCase()} />)
           )}
-          {partie === 'socle' ? <Stat n={String(favoris.length)} l={favoris.length > 1 ? 'favoris' : 'favori'} /> : null}
+          {partie === 'socle' ? <Stat n={String(favorisIci)} l={favorisIci > 1 ? 'favoris' : 'favori'} /> : null}
         </View>
       </Hero>
 
@@ -154,9 +156,9 @@ export default function Socle() {
       ) : (
         <Card>
           <P>
-            {cat === 'favoris' && !favoris.length
-              ? 'Aucun favori pour l’instant : touchez le cœur en haut d’une fiche pour la retrouver ici.'
-              : 'Aucun cocktail du socle ne correspond à ces critères.'}
+            {cat === 'favoris' && !favorisIci
+              ? 'Aucun favori dans cette liste : touchez le cœur en haut d’une fiche pour la retrouver ici.'
+              : 'Aucun cocktail ne correspond à ces critères.'}
           </P>
         </Card>
       )}

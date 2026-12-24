@@ -15,7 +15,7 @@ function creerMagasin<T>(cle: string, initial: T, valide: (v: unknown) => boolea
     return () => abonnes.delete(f);
   };
 
-  void (async () => {
+  const lecture = (async () => {
     try {
       const brut = await AsyncStorage.getItem(cle);
       const lu = brut ? JSON.parse(brut) : null;
@@ -29,10 +29,15 @@ function creerMagasin<T>(cle: string, initial: T, valide: (v: unknown) => boolea
 
   return {
     lire: () => valeur,
-    async ecrire(suivant: T) {
-      valeur = suivant;
+    /**
+     * Applique une modification et l'enregistre. Tant que la lecture initiale n'est pas finie, la modification
+     * attend : sinon elle partirait d'une valeur vide et effacerait les données déjà enregistrées.
+     */
+    async modifier(f: (v: T) => T) {
+      if (!charge) await lecture;
+      valeur = f(valeur);
       notifier();
-      await AsyncStorage.setItem(cle, JSON.stringify(suivant));
+      await AsyncStorage.setItem(cle, JSON.stringify(valeur));
     },
     use(): { valeur: T; charge: boolean } {
       const v = useSyncExternalStore(sAbonner, () => valeur, () => valeur);
@@ -42,18 +47,21 @@ function creerMagasin<T>(cle: string, initial: T, valide: (v: unknown) => boolea
   };
 }
 
+// Stockage plein ou indisponible : la modification reste visible jusqu'à la fermeture de l'application.
+const ignorer = () => {};
+
 // ───────────── Fiches personnelles ─────────────
 
 const magasinFiches = creerMagasin<Fiche[]>('fiches.v1', [], Array.isArray);
 
 export function enregistrerFiche(f: Fiche) {
-  const fiches = magasinFiches.lire();
   const maj = { ...f, updatedAt: Date.now() };
-  const existe = fiches.some((x) => x.id === f.id);
-  return magasinFiches.ecrire(existe ? fiches.map((x) => (x.id === f.id ? maj : x)) : [maj, ...fiches]);
+  return magasinFiches.modifier((fiches) =>
+    fiches.some((x) => x.id === f.id) ? fiches.map((x) => (x.id === f.id ? maj : x)) : [maj, ...fiches],
+  );
 }
 
-export const supprimerFiche = (id: string) => magasinFiches.ecrire(magasinFiches.lire().filter((x) => x.id !== id));
+export const supprimerFiche = (id: string) => magasinFiches.modifier((fiches) => fiches.filter((x) => x.id !== id)).catch(ignorer);
 
 export const nouvelId = () => `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -69,8 +77,7 @@ const magasinFavoris = creerMagasin<string[]>('favoris.v1', [], Array.isArray);
 export const useFavoris = () => magasinFavoris.use().valeur;
 
 export function basculerFavori(id: string) {
-  const f = magasinFavoris.lire();
-  return magasinFavoris.ecrire(f.includes(id) ? f.filter((x) => x !== id) : [...f, id]);
+  return magasinFavoris.modifier((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id])).catch(ignorer);
 }
 
 // ───────────── Mercuriale personnelle ─────────────
@@ -88,6 +95,8 @@ const magasinMercuriale = creerMagasin<Mercuriale>(
   (v) => typeof v === 'object' && v !== null && 'surcharges' in v && 'perso' in v,
 );
 
+const modifierMercuriale = (f: (m: Mercuriale) => Mercuriale) => magasinMercuriale.modifier(f).catch(ignorer);
+
 const fusionner = (m: Mercuriale): Produit[] => [
   ...PRODUITS.map((p) => ({ ...p, ...m.surcharges[p.id] })),
   ...m.perso,
@@ -99,26 +108,24 @@ export function useMercuriale(): { mercuriale: Mercuriale; catalogue: Produit[];
 }
 
 export function surchargerProduit(id: string, patch: { prix?: number; tav?: number } | null) {
-  const m = magasinMercuriale.lire();
-  const surcharges = { ...m.surcharges };
-  if (patch === null) delete surcharges[id];
-  else surcharges[id] = { ...surcharges[id], ...patch };
-  return magasinMercuriale.ecrire({ ...m, surcharges });
+  return modifierMercuriale((m) => {
+    const surcharges = { ...m.surcharges };
+    if (patch === null) delete surcharges[id];
+    else surcharges[id] = { ...surcharges[id], ...patch };
+    return { ...m, surcharges };
+  });
 }
 
 export function ajouterProduit(p: Produit) {
-  const m = magasinMercuriale.lire();
-  return magasinMercuriale.ecrire({ ...m, perso: [...m.perso, p] });
+  return modifierMercuriale((m) => ({ ...m, perso: [...m.perso, p] }));
 }
 
 export function majProduitPerso(id: string, patch: Partial<Produit>) {
-  const m = magasinMercuriale.lire();
-  return magasinMercuriale.ecrire({ ...m, perso: m.perso.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
+  return modifierMercuriale((m) => ({ ...m, perso: m.perso.map((p) => (p.id === id ? { ...p, ...patch } : p)) }));
 }
 
 export function supprimerProduit(id: string) {
-  const m = magasinMercuriale.lire();
-  return magasinMercuriale.ecrire({ ...m, perso: m.perso.filter((p) => p.id !== id) });
+  return modifierMercuriale((m) => ({ ...m, perso: m.perso.filter((p) => p.id !== id) }));
 }
 
 /** Applique les prix et TAV de la mercuriale personnelle aux ingrédients issus du catalogue. */
@@ -146,4 +153,4 @@ const magasinNiveau = creerMagasin<NiveauDetail>('niveauDetail.v1', 'standard', 
 );
 
 export const useNiveauDetail = () => magasinNiveau.use().valeur;
-export const choisirNiveauDetail = (n: NiveauDetail) => magasinNiveau.ecrire(n);
+export const choisirNiveauDetail = (n: NiveauDetail) => magasinNiveau.modifier(() => n).catch(ignorer);

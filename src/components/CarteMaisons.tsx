@@ -106,7 +106,7 @@ export function CarteMaisons({ maisons }: { maisons: Maison[] }) {
     return () => boucle.stop();
   }, [pouls]);
 
-  const { terres, reperes, villes, situation } = useMemo(() => {
+  const { terres, reperes, villes, situation, coin } = useMemo(() => {
     const c = cadre(sites);
     const visibles = PAYS.filter((p) => p.b[0] <= c.x1 && p.b[2] >= c.x0 && p.b[1] <= c.y1 && p.b[3] >= c.y0);
     const chemins: string[] = [];
@@ -153,7 +153,16 @@ export function CarteMaisons({ maisons }: { maisons: Maison[] }) {
       }
       situation = { chemins: ch, cadre: [mx(c.x0), my(c.y1), mx(c.x1) - mx(c.x0), my(c.y0) - my(c.y1)] };
     }
-    return { terres: chemins, reperes, villes, situation };
+    // Le médaillon se place dans le coin qui cache le moins de repères (la légende occupe le haut à gauche).
+    const dans = (x0: number, y0: number) => reperes.filter((r) => r.x > x0 - 10 && r.x < x0 + 120 && r.y > y0 - 10 && r.y < y0 + 90).length;
+    const coins = [
+      { style: { right: 8, bottom: 8 }, n: dans(L - 110, H - 84) },
+      { style: { left: 8, bottom: 8 }, n: dans(0, H - 84) },
+      { style: { right: 8, top: 8 }, n: dans(L - 110, 0) },
+    ];
+    const coin = coins.reduce((a, b) => (b.n < a.n ? b : a));
+    // Aucun coin libre : mieux vaut pas de médaillon qu'un repère caché.
+    return { terres: chemins, reperes, villes, situation: coin.n ? null : situation, coin: coin.style };
   }, [sites]);
 
   const actif = sites[choix] ?? sites[0];
@@ -205,7 +214,7 @@ export function CarteMaisons({ maisons }: { maisons: Maison[] }) {
         </Svg>
         <Text style={s.legende}>{zone}</Text>
         {situation ? (
-          <View style={s.situation}>
+          <View style={[s.situation, coin]} pointerEvents="none">
             <Svg width="100%" height="100%" viewBox="0 0 92 68">
               <Rect x={0} y={0} width={92} height={68} fill="#E9F0F3" />
               {situation.chemins.map((d, k) => (
@@ -273,8 +282,6 @@ const s = StyleSheet.create({
   },
   situation: {
     position: 'absolute',
-    right: 8,
-    bottom: 8,
     width: 92,
     height: 68,
     borderRadius: 10,

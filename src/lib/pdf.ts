@@ -1,6 +1,6 @@
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { LIB_CATEGORIE, LIB_GLACE, LIB_METHODE, LIB_TYPE, type Fiche } from '../data/types';
 import { calculer, categorieDe, euro, libelleQuantite, nombre } from './calc';
@@ -110,18 +110,27 @@ ${lignes}
 async function exporterHtml(html: string, titre: string) {
   if (Platform.OS === 'web') {
     const w = window.open('', '_blank');
-    if (!w) return;
+    if (!w) {
+      window.alert('Le navigateur a bloqué l’ouverture du PDF : autorisez les fenêtres pour ce site, puis réessayez.');
+      return;
+    }
     w.document.write(html);
     w.document.close();
+    // La photo doit être décodée avant l'impression, sinon elle manque sur le PDF.
+    await Promise.all([...w.document.images].map((i) => i.decode().catch(() => {})));
     w.focus();
     w.print();
     return;
   }
-  const { uri } = await Print.printToFileAsync({ html });
-  if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: titre, UTI: 'com.adobe.pdf' });
-  } else {
-    await Print.printAsync({ uri });
+  try {
+    const { uri } = await Print.printToFileAsync({ html });
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: titre, UTI: 'com.adobe.pdf' });
+    } else {
+      await Print.printAsync({ uri });
+    }
+  } catch {
+    Alert.alert('Export impossible', 'Le PDF n’a pas pu être créé ou partagé.');
   }
 }
 

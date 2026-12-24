@@ -19,6 +19,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
+      "lang": "fr",
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
       "output": "single"

@@ -16,15 +16,15 @@ export default function Outils() {
       <Hero
         surtitre="Révision"
         titre="Testez vos connaissances"
-        texte="Socle, produits, matériel, culture bar, lexique : choisissez le thème et le nombre de questions.">
-        <Ligne icone="school" titre="Lancer le quiz" sousTitre="Cinq thèmes, de 5 à 30 questions" onPress={() => router.push('/outils/quiz')} />
+        texte="Socle, classiques IBA, produits, matériel, culture bar, histoire, lexique : choisissez le thème et le nombre de questions.">
+        <Ligne icone="school" titre="Lancer le quiz" sousTitre="Sept thèmes, de 10 à 50 questions" onPress={() => router.push('/outils/quiz')} />
       </Hero>
 
       <Liste>
         <Ligne
           icone="ribbon"
           titre="Quiz MAF Barman 2027"
-          sousTitre="Socle, fiches produits ABF et histoire du cocktail, rien d’autre"
+          sousTitre="Socle, fiches produits ABF, histoire du cocktail et marques partenaires"
           onPress={() => router.push('/outils/quiz-maf')}
         />
         <Ligne

@@ -49,7 +49,7 @@ export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = [
 
   if (!questions) {
     return (
-      <Page>
+      <Page key="accueil">
         <Hero surtitre={surtitre} titre={titre} texte={texte} />
         <Card>
           <Titre>Thème</Titre>
@@ -72,7 +72,7 @@ export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = [
     const ratees = questions.filter((x, k) => reponses[k] !== x.bonne);
     const aRevoir = ratees;
     return (
-      <Page>
+      <Page key="resultat">
         <View style={s.resultat}>
           <Degrade couleurs={DEGRADE_SCENE} style={StyleSheet.absoluteFill} />
           <Bulles nombre={8} />
@@ -99,6 +99,7 @@ export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = [
                 <Ligne
                   key={x.sujet + x.enonce}
                   icone="refresh"
+                  texteEntier
                   titre={x.sujet}
                   sousTitre={x.explication ? `${x.enonce} → ${x.bonne}. ${x.explication}` : `${x.enonce} → ${x.bonne}`}
                   onPress={() => (x.lien ? router.push(x.lien as never) : undefined)}
@@ -114,7 +115,9 @@ export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = [
   }
 
   return (
+    // Une page par question : la suivante s'affiche depuis le haut, sans garder le défilement.
     <Page
+      key={index}
       footer={
         choisie ? (
           <Bouton

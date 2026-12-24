@@ -1,3 +1,4 @@
+import { normaliser } from './texte';
 import { ALCOOLS } from '../data/alcools';
 import { COCKTAILS } from '../data/cocktails';
 import { COCKTAILS_HS } from '../data/cocktailsHorsSocle';
@@ -72,20 +73,52 @@ const min = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 type Gen<T> = (x: T) => Omit<Question, 'theme' | 'sujet' | 'lien'> | null;
 
+// Élision devant une voyelle : « de l’Americano », « l’Old-Fashioned ».
+const voyelle = (nom: string) => /^[aeiouàâéèêëîïôûù]/i.test(nom);
+const le = (nom: string) => (voyelle(nom) ? `l’${nom}` : `le ${nom}`);
+const de = (nom: string) => (voyelle(nom) ? `de l’${nom}` : `du ${nom}`);
+const a = (nom: string) => (voyelle(nom) ? `à l’${nom}` : `au ${nom}`);
+
+// Mots significatifs d'un ingrédient, les synonymes étant ramenés à un même mot.
+const SYNONYMES: [RegExp, string][] = [
+  [/\b(rum|ron|cachaca)\b/g, 'rhum'],
+  [/\b(whiskey|bourbon|rye|scotch)\b/g, 'whisky'],
+  [/\b(cognac|armagnac)\b/g, 'brandy'],
+  [/\b(champagne|prosecco|cremant|effervescent)\b/g, 'bulles'],
+  [/\b(cointreau|curacao|triple sec)\b/g, 'triplesec'],
+  [/\b(bitters?|campari)\b/g, 'bitter'],
+  [/\boeufs?\b/g, 'oeuf'],
+];
+const VIDES = new Set(['jus', 'sirop', 'eau', 'liqueur', 'puree', 'nectar', 'autre', 'des', 'aux', 'une', 'quelques', 'gouttes', 'facultatif', 'blanc', 'rouge', 'vert', 'brune']);
+const mots = (nom: string) =>
+  SYNONYMES.reduce((t, [r, m]) => t.replace(r, m), normaliser(nom))
+    .split(/[^a-z0-9]+/)
+    .filter((m) => m.length > 2 && !VIDES.has(m));
+
+/** Vrai si l'ingrédient ressemble trop à l'un de ceux de la recette (« Dry gin » et « Gin ») pour servir de mauvaise réponse. */
+const proche = (nom: string, recette: { nom: string }[]) => {
+  const presents = new Set(recette.flatMap((i) => mots(i.nom)));
+  return /spiritueux/i.test(nom) || presents.has('spiritueux') || mots(nom).some((m) => presents.has(m));
+};
+
+/** Vrai si l'énoncé contient déjà la bonne réponse (« Dans quel verre sert-on le Mint Julep ? » → Julep). */
+const trahit = (q: Pick<Question, 'enonce' | 'bonne' | 'choix'>) =>
+  q.choix.length > 2 && q.bonne.length > 2 && q.enonce.toLowerCase().includes(q.bonne.toLowerCase());
+
 // Chaque générateur reçoit le cocktail et la liste où piocher les leurres (socle ou classiques IBA).
 const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
   (c, pool) => ({
-    enonce: `Quelle est la méthode de réalisation du ${c.nom} ?`,
+    enonce: `Quelle est la méthode de réalisation ${de(c.nom)} ?`,
     bonne: LIB_METHODE[c.methode],
     choix: melanger(Object.values(LIB_METHODE)),
   }),
   (c, pool) => ({
-    enonce: `Dans quel verre sert-on le ${c.nom} ?`,
+    enonce: `Dans quel verre sert-on ${le(c.nom)} ?`,
     bonne: c.verre,
     choix: choix(c.verre, VERRES.slice(0, 10)),
   }),
   (c, pool) => ({
-    enonce: `Quel cocktail du socle se compose de : ${c.ingredients.map((i) => min(i.nom)).join(', ')} ?`,
+    enonce: `Quel ${c.source === 'iba' ? 'classique IBA' : 'cocktail du socle'} se compose de : ${c.ingredients.map((i) => min(i.nom)).join(', ')} ?`,
     bonne: c.nom,
     choix: choix(
       c.nom,
@@ -95,18 +128,18 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
   (c, pool) =>
     c.garniture
       ? {
-          enonce: `Quelle est la garniture du ${c.nom} ?`,
+          enonce: `Quelle est la garniture ${de(c.nom)} ?`,
           bonne: c.garniture,
           choix: choix(c.garniture, pool.map((x) => x.garniture).filter(Boolean)),
         }
       : null,
   (c, pool) => ({
-    enonce: `Le ${c.nom} est-il un short drink ou un long drink ?`,
+    enonce: `${maj(le(c.nom))} est-il un short drink ou un long drink ?`,
     bonne: LIB_CATEGORIE[categorieDe(c)],
     choix: Object.values(LIB_CATEGORIE),
   }),
   (c, pool) => ({
-    enonce: `À quel type appartient le ${c.nom} ?`,
+    enonce: `À quel type appartient ${le(c.nom)} ?`,
     bonne: LIB_TYPE[c.type],
     choix: Object.values(LIB_TYPE),
   }),
@@ -124,7 +157,7 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
           if (!/^[A-Z].* /.test(v.nom) && !/^[A-Z][a-z]+$/.test(v.nom)) return null;
           if (['Ratios', 'Sans émulsifiant'].includes(v.nom)) return null;
           return {
-            enonce: `De quel cocktail du socle le ${v.nom} est-il une variante ?`,
+            enonce: `De quel ${c.source === 'iba' ? 'classique IBA' : 'cocktail du socle'} ${le(v.nom)} est-il une variante ?`,
             bonne: c.nom,
             choix: choix(c.nom, pool.filter((x) => x.variantes.length).map((x) => x.nom)),
           };
@@ -134,7 +167,7 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
     c.tavOfficiel == null
       ? null
       : {
-    enonce: `Quel est le TAV publié par le socle pour le ${c.nom} ?`,
+    enonce: `Quel est le TAV publié par le socle pour ${le(c.nom)} ?`,
     bonne: `${c.tavOfficiel} %`,
     choix: choix(
       `${c.tavOfficiel} %`,
@@ -145,21 +178,20 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
   (c, pool) => {
     const dans = new Set(c.ingredients.map((i) => i.nom.toLowerCase()));
     if (dans.size < 3) return null;
-    const ailleurs = pool.flatMap((x) => x.ingredients.map((i) => i.nom)).filter((n) => !dans.has(n.toLowerCase()));
+    const ailleurs = pool.flatMap((x) => x.ingredients.map((i) => i.nom)).filter((n) => !proche(n, c.ingredients));
     if (!ailleurs.length) return null;
     const intrus = ailleurs[hasard(ailleurs.length)];
     return {
-      enonce: `Quel ingrédient n’entre PAS dans la recette du ${c.nom} ?`,
+      enonce: `Quel ingrédient n’entre PAS dans la recette ${de(c.nom)} ?`,
       bonne: intrus,
       choix: melanger([intrus, ...melanger([...new Set(c.ingredients.map((i) => i.nom))]).slice(0, 3)]),
     };
   },
   // Un ingrédient de la recette parmi des ingrédients d'autres cocktails.
   (c, pool) => {
-    const dans = new Set(c.ingredients.map((i) => i.nom.toLowerCase()));
     const bon = c.ingredients[hasard(c.ingredients.length)].nom;
-    const autres = pool.flatMap((x) => x.ingredients.map((i) => i.nom)).filter((n) => !dans.has(n.toLowerCase()));
-    return { enonce: `Lequel de ces ingrédients entre dans la recette du ${c.nom} ?`, bonne: bon, choix: choix(bon, autres) };
+    const autres = pool.flatMap((x) => x.ingredients.map((i) => i.nom)).filter((n) => !proche(n, c.ingredients));
+    return { enonce: `Lequel de ces ingrédients entre dans la recette ${de(c.nom)} ?`, bonne: bon, choix: choix(bon, autres) };
   },
   // Dose de n'importe quel ingrédient mesuré en ml.
   (c) => {
@@ -169,7 +201,7 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
     const q = i.qte!;
     const pas = q <= 20 ? 5 : 10;
     const leurres = [q - 2 * pas, q - pas, q + pas, q + 2 * pas, q + 3 * pas].filter((v) => v > 0).map((v) => `${v} ml`);
-    return { enonce: `Dans le ${c.nom}, quelle dose de « ${min(i.nom)} » ?`, bonne: `${q} ml`, choix: choix(`${q} ml`, leurres) };
+    return { enonce: `Dans ${le(c.nom)}, quelle dose de « ${min(i.nom)} » ?`, bonne: `${q} ml`, choix: choix(`${q} ml`, leurres) };
   },
   // Garniture → cocktail, seulement si la garniture est propre à ce cocktail.
   (c, pool) =>
@@ -186,11 +218,11 @@ const GEN_SOCLE: ((c: Fiche, pool: Fiche[]) => ReturnType<Gen<Fiche>>)[] = [
     return { enonce: `À quel cocktail se rapporte cet historique ? « ${texte} »`, bonne: c.nom, choix: choix(c.nom, pool.map((x) => x.nom)) };
   },
   (c, pool) => ({
-    enonce: `Quels descripteurs donne-t-on au ${c.nom} ?`,
+    enonce: `Quels descripteurs donne-t-on ${a(c.nom)} ?`,
     bonne: c.descripteurs,
     choix: choix(c.descripteurs, pool.map((x) => x.descripteurs)),
   }),
-  (c) => ({ enonce: `Comment sert-on le ${c.nom} ?`, bonne: LIB_GLACE[c.glace], choix: Object.values(LIB_GLACE) }),
+  (c) => ({ enonce: `Comment sert-on ${le(c.nom)} ?`, bonne: LIB_GLACE[c.glace], choix: Object.values(LIB_GLACE) }),
   // Comparaison de TAV publiés.
   (c, pool) => {
     const avec = melanger(pool.filter((x) => x.tavOfficiel != null));
@@ -212,7 +244,7 @@ export function questionSocle(liste: Fiche[] = COCKTAILS, theme: 'socle' | 'iba'
   const c = liste[hasard(liste.length)];
   for (const g of melanger(GEN_SOCLE)) {
     const q = g(c, liste);
-    if (!q || q.choix.length < 2) continue;
+    if (!q || q.choix.length < 2 || trahit(q)) continue;
     const res = { ...q, theme, sujet: c.nom, lien: `/cocktail/${c.id}` };
     // Le nom n'est affiché que pour les questions qui portent sur ce cocktail.
     return q.enonce.includes(c.nom) ? avecRubrique(res, c.nom) : res;
@@ -553,7 +585,10 @@ export function genererQuiz(theme: Theme = 'tout', nombre = 10): Question[] {
   while (questions.length < nombre && essais < nombre * 30) {
     essais++;
     const t = theme === 'tout' ? MELANGE[questions.length % MELANGE.length] : theme;
-    const q = PAR_THEME[t]();
+    // Un petit thème (culture bar) peut être épuisé avant le compte : on complète avec l'histoire du cocktail.
+    const q = PAR_THEME[essais > nombre * 15 ? 'histoire' : t]();
+    // Les questions des banques (avec source) sont relues à la main : seules les générées sont filtrées.
+    if (!q.source && trahit(q)) continue;
     if (vus.has(q.enonce) || q.choix.length < 2 || !q.choix.includes(q.bonne)) continue;
     vus.add(q.enonce);
     questions.push(q);

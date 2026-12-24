@@ -130,6 +130,7 @@ export function Page({
           onglet && { paddingTop: insets.top + S.xl, paddingBottom: insets.bottom + HAUTEUR_ONGLETS + S.xl },
         ]}
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}>
         <Apparition style={st.colonne}>{children}</Apparition>
       </Animated.ScrollView>
@@ -284,12 +285,22 @@ export function ChampNombre({
 }) {
   const formate = (n: number | null) => (n == null ? '' : String(n).replace('.', ','));
   const [txt, setTxt] = useState(formate(valeur));
+  const saisie = useRef(false);
   useEffect(() => {
+    // Pendant la frappe on garde le texte tel quel (champ vidé, « 0, »…) ; il est remis en forme en quittant le champ.
+    if (saisie.current) {
+      saisie.current = false;
+      return;
+    }
+    // La valeur a changé de l'extérieur (boutons +/−, raccourcis).
     const courant = txt.trim() === '' ? null : Number(txt.replace(',', '.'));
     if (courant !== valeur) setTxt(formate(valeur));
-    // Resynchronise seulement quand la valeur change de l'extérieur (boutons +/−).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [valeur]);
+  // Frappe qui ne change pas la valeur (plafond atteint) : le repère ne doit pas masquer un changement ultérieur.
+  useEffect(() => {
+    saisie.current = false;
+  }, [txt]);
   return (
     <TextInput
       accessibilityLabel={label}
@@ -299,11 +310,14 @@ export function ChampNombre({
       placeholderTextColor={C.muted}
       onChangeText={(t) => {
         const propre = t.replace(/[^0-9.,]/g, '');
+        if (propre === txt) return;
+        saisie.current = true;
         setTxt(propre);
         if (propre.trim() === '') return onChange(null);
         const n = Number(propre.replace(',', '.'));
         if (Number.isFinite(n)) onChange(n);
       }}
+      onBlur={() => setTxt(formate(valeur))}
       style={[st.input, st.inputNombre, style]}
     />
   );
@@ -348,6 +362,7 @@ export function Ligne({
   visuel,
   onPress,
   delai,
+  texteEntier,
 }: {
   titre: string;
   sousTitre?: string;
@@ -358,6 +373,8 @@ export function Ligne({
   visuel?: ReactNode;
   onPress: () => void;
   delai?: number;
+  /** Affiche tout le sous-titre au lieu de le couper à deux lignes. */
+  texteEntier?: boolean;
 }) {
   return (
     <Apparition delai={delai}>
@@ -377,7 +394,7 @@ export function Ligne({
             {titre}
           </Text>
           {sousTitre ? (
-            <Text style={st.ligneSous} numberOfLines={2}>
+            <Text style={st.ligneSous} numberOfLines={texteEntier ? undefined : 2}>
               {sousTitre}
             </Text>
           ) : null}

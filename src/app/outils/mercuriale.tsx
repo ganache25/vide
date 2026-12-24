@@ -86,7 +86,7 @@ export default function MaMercuriale() {
       id: `perso-${nouvelId()}`,
       nom: nom.trim(),
       famille,
-      tav: tav ?? 0,
+      tav: Math.min(100, tav ?? 0),
       prix: (prixCl ?? 0) / 10,
       unite: 'ml',
       dose: 20,

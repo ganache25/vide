@@ -7,7 +7,7 @@ import { LIB_CATEGORIE, LIB_GLACE, LIB_METHODE, LIB_TYPE, type Fiche, type Ingre
 import { allergenes } from '../lib/allergenes';
 import { calculer, categorieDe, euro, libelleQuantite, nombre } from '../lib/calc';
 import { PHOTOS } from '../data/photos';
-import { choisirPhoto, supprimerPhoto, usePhoto } from '../lib/photos';
+import { choisirPhoto, photoDe, supprimerPhoto, usePhoto } from '../lib/photos';
 import { C, DEGRADE_SCENE, F, R, S } from '../theme';
 import { Bulles, Compteur, Degrade } from './fx';
 import { MethodeAnimee } from './MethodeAnimee';
@@ -35,7 +35,7 @@ function quantiteBatch(i: Ingredient, n: number): string {
   if (i.qte == null) return '';
   const total = i.qte * n;
   if (i.unite === 'ml' && total >= 1000) return `${nombre(total / 1000, 2)} L`;
-  return libelleQuantite({ ...i, qte: Math.round(total * 10) / 10 });
+  return libelleQuantite({ ...i, qte: total });
 }
 
 /** Crédit obligatoire d'une photo sous licence libre. */
@@ -116,7 +116,12 @@ function Scene({ fiche, scrollY }: { fiche: Fiche; scrollY?: Animated.Value }) {
           </Pressable>
         ) : null}
         <Pressable
-          onPress={async () => setErreur((await choisirPhoto(fiche.id)) ?? '')}
+          onPress={async () => {
+            const avant = photoDe(fiche.id);
+            setErreur((await choisirPhoto(fiche.id)) ?? '');
+            // Une photo vient d'être choisie : on la montre, même si le verre dessiné était affiché.
+            if (photoDe(fiche.id) !== avant) setDessin(false);
+          }}
           accessibilityRole="button"
           accessibilityLabel={perso ? 'Changer la photo' : 'Ajouter une photo'}
           style={s.sceneBouton}>
@@ -145,7 +150,7 @@ export function FicheView({ fiche, scrollY }: { fiche: Fiche; scrollY?: Animated
         {fiche.descripteurs ? <Text style={s.desc}>{fiche.descripteurs}</Text> : null}
         <View style={s.tags}>
           {fiche.source === 'socle' ? <Tag>Socle</Tag> : null}
-          {fiche.categorieIBA ? <Tag>IBA · {fiche.categorieIBA}</Tag> : null}
+          {fiche.source === 'iba' && fiche.categorieIBA ? <Tag>IBA · {fiche.categorieIBA}</Tag> : null}
           <Tag>{LIB_CATEGORIE[categorieDe(fiche)]}</Tag>
           <Tag>{LIB_TYPE[fiche.type]}</Tag>
           <Tag>{LIB_METHODE[fiche.methode]}</Tag>
@@ -200,7 +205,7 @@ export function FicheView({ fiche, scrollY }: { fiche: Fiche; scrollY?: Animated
             <ChampNombre
               label="Nombre de verres"
               valeur={verres}
-              onChange={(v) => setVerres(Math.min(500, Math.round(v ?? 1)))}
+              onChange={(v) => setVerres(Math.max(1, Math.min(500, Math.round(v ?? 1))))}
               style={{ width: 60, paddingVertical: 7, fontSize: 14 }}
             />
           </View>

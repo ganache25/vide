@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
+import { EnteteScene } from '../../components/EnteteScene';
 import { CreditPhoto } from '../../components/FicheView';
 import { AbfView } from '../../components/AbfView';
 import { CarteMaisons } from '../../components/CarteMaisons';
@@ -11,6 +12,7 @@ import { Flux, Frise } from '../../components/visuels';
 import { Card, Chip, Chips, GrandTitre, P, Page, Rubriques, Tag, Titre } from '../../components/ui';
 import { ALCOOL_PAR_ID } from '../../data/alcools';
 import { COCKTAIL_PAR_ID } from '../../data/cocktails';
+import { TOUS_COCKTAILS } from '../../data/tousCocktails';
 import { MAISONS, MARQUES } from '../../data/maisons';
 import { PHOTOS } from '../../data/photos';
 import { NIVEAUX, choisirNiveauDetail, useNiveauDetail, type NiveauDetail } from '../../lib/store';
@@ -38,7 +40,7 @@ export default function FicheAlcool() {
 
   return (
     <Page>
-      <Stack.Screen options={{ title: '', headerTransparent: true, headerStyle: { backgroundColor: 'transparent' }, headerTintColor: '#FFFFFF' }} />
+      <EnteteScene />
       <View style={s.scene}>
         <Degrade couleurs={DEGRADE_SCENE} style={StyleSheet.absoluteFill} />
         {photo ? (
@@ -222,13 +224,18 @@ export default function FicheAlcool() {
         <Card>
           <Titre>Autres classiques à connaître</Titre>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
-            {a.classiques.map((x) => (
-              <Tag key={x} ton="neutre">
-                {x}
-              </Tag>
-            ))}
+            {a.classiques.map((x) => {
+              const fiche = TOUS_COCKTAILS.find((c) => c.nom.toLowerCase() === x.toLowerCase());
+              return fiche ? (
+                <Chip key={x} label={x} onPress={() => router.push(`/cocktail/${fiche.id}`)} />
+              ) : (
+                <Tag key={x} ton="neutre">
+                  {x}
+                </Tag>
+              );
+            })}
           </View>
-          <P muted>Cocktails hors socle, cités pour la culture : leurs recettes ne figurent pas dans l’application.</P>
+          <P muted>Touchez un cocktail encadré pour ouvrir sa fiche ; les autres sont cités pour la culture, sans recette dans l’application.</P>
         </Card>
       ) : null}
 

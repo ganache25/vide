@@ -6,11 +6,11 @@ import { normaliser } from './texte';
 const REGLES: [string, RegExp][] = [
   ['Œuf', /\b(oeuf|blanc d oeuf|jaune d oeuf|advocaat)\b/],
   ['Lait', /\b(lait(?! de coco| d amande| d avoine)|creme liquide|creme fraiche|creme fleurette|liqueur a la creme|yaourt|beurre)\b/],
-  ['Fruits à coque', /\b(orgeat|amande|amaretto|noisette|noix(?! de coco)|pistache|falernum|praline)\b/],
+  ['Fruits à coque', /\b(orgeat|amande|amaretto|noisette|noix(?! de (coco|muscade))|pistache|falernum|praline)\b/],
   ['Céleri', /\bceleri\b/],
   ['Poisson', /\b(sauce anglaise|worcestershire|anchois)\b/],
-  ['Sulfites', /\b(vin|champagne|prosecco|vermouth|sherry|xeres|porto|madere|cidre|cremant)\b/],
-  ['Gluten', /\b(biere|stout)\b/],
+  ['Sulfites', /\b(vins?|champagne|prosecco|vermouth|lillet|sherry|xeres|porto(?! rico)|madere|cidre|cremant)\b/],
+  ['Gluten', /\b(biere(?! de gingembre)|stout)\b/],
   ['Soja', /\bsoja\b/],
   ['Sésame', /\bsesame\b/],
   ['Arachide', /\b(arachide|cacahuete)\b/],
@@ -18,6 +18,6 @@ const REGLES: [string, RegExp][] = [
 ];
 
 export function allergenes(f: Fiche): string[] {
-  const texte = normaliser([...f.ingredients.map((i) => i.nom), f.garniture].join(' | ')).replace(/œ/g, 'oe');
+  const texte = normaliser([...f.ingredients.map((i) => i.nom), f.garniture].join(' | '));
   return REGLES.filter(([, re]) => re.test(texte)).map(([nom]) => nom);
 }

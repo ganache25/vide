@@ -1,7 +1,8 @@
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
 import { Animated, View } from 'react-native';
 
+import { EnteteScene } from '../../components/EnteteScene';
 import { FicheView } from '../../components/FicheView';
 import { Bouton, Card, P, Page, confirmer } from '../../components/ui';
 import { FICHE_PAR_ID } from '../../data/tousCocktails';
@@ -45,7 +46,7 @@ export default function MaFiche() {
           <Bouton label="PDF" icone="share-outline" variante="contour" onPress={() => void exporterFiche(fiche)} />
         </View>
       }>
-      <Stack.Screen options={{ title: '', headerTransparent: true, headerStyle: { backgroundColor: 'transparent' }, headerTintColor: '#FFFFFF' }} />
+      <EnteteScene />
       <FicheView fiche={fiche} scrollY={scrollY} />
       {base ? <P muted>Revisite du {base.source === 'socle' ? 'cocktail de référence' : 'classique IBA'} {base.nom}.</P> : null}
       <View style={{ flexDirection: 'row', gap: S.sm }}>
@@ -65,7 +66,7 @@ export default function MaFiche() {
             confirmer('Supprimer cette fiche ?', `« ${fiche.nom} » sera définitivement supprimée.`, () => {
               void supprimerPhoto(fiche.id);
               void supprimerFiche(fiche.id);
-              router.back();
+              router.dismissTo('/fiches');
             })
           }
         />

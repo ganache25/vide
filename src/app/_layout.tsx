@@ -11,6 +11,9 @@ const theme = {
   colors: { ...DefaultTheme.colors, background: C.bg, card: C.bg, text: C.text, border: C.bg, primary: C.accent },
 };
 
+// Une page ouverte directement (lien, rechargement) garde les onglets derrière elle : le retour fonctionne.
+export const unstable_settings = { anchor: '(tabs)' };
+
 export default function RootLayout() {
   const [pret, erreur] = useFonts({ DMSerifDisplay_400Regular });
   // Si la police ne se charge pas, l'application s'affiche quand même avec la police système.
@@ -41,7 +44,8 @@ export default function RootLayout() {
         <Stack.Screen name="materiel" options={{ title: '' }} />
         <Stack.Screen name="credits" options={{ title: '' }} />
         <Stack.Screen name="guide" options={{ title: '' }} />
-        <Stack.Screen name="outils/quiz" options={{ title: 'Quiz du socle' }} />
+        <Stack.Screen name="+not-found" options={{ title: '' }} />
+        <Stack.Screen name="outils/quiz" options={{ title: 'Quiz' }} />
         <Stack.Screen name="outils/quiz-maf" options={{ title: 'Quiz MAF' }} />
         <Stack.Screen name="outils/calculs" options={{ title: 'Calculateurs' }} />
         <Stack.Screen name="outils/mercuriale" options={{ title: 'Ma mercuriale' }} />

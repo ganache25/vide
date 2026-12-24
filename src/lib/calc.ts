@@ -66,7 +66,7 @@ export const nombre = (n: number, dec = 0) => n.toFixed(dec).replace('.', ',');
 
 export function libelleQuantite(i: Ingredient): string {
   if (i.qte == null) return '';
-  const q = nombre(i.qte, Number.isInteger(i.qte) ? 0 : 1);
+  const q = String(Math.round(i.qte * 100) / 100).replace('.', ',');
   if (i.unite === 'ml') return `${q} ml`;
   if (i.unite === 'pièce') return q;
   const pluriel = i.qte > 1 && i.unite !== 'bar spoon' ? 's' : '';

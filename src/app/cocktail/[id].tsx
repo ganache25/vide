@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef } from 'react';
-import { Animated, Pressable, View } from 'react-native';
+import { Animated, View } from 'react-native';
 
+import { EnteteScene } from '../../components/EnteteScene';
 import { FicheView } from '../../components/FicheView';
 import { Bouton, Card, P, Page } from '../../components/ui';
 import { FICHE_PAR_ID } from '../../data/tousCocktails';
@@ -43,22 +43,11 @@ export default function CocktailSocle() {
           <Bouton label="PDF" icone="share-outline" variante="contour" onPress={() => void exporterFiche(fiche)} />
         </View>
       }>
-      <Stack.Screen
-        options={{
-          title: '',
-          headerTransparent: true,
-          headerStyle: { backgroundColor: 'transparent' },
-          headerTintColor: '#FFFFFF',
-          headerRight: () => (
-            <Pressable
-              onPress={() => void basculerFavori(fiche.id)}
-              hitSlop={12}
-              accessibilityRole="button"
-              accessibilityLabel={favori ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-              style={{ paddingHorizontal: S.md }}>
-              <Ionicons name={favori ? 'heart' : 'heart-outline'} size={26} color="#FFFFFF" />
-            </Pressable>
-          ),
+      <EnteteScene
+        action={{
+          icone: favori ? 'heart' : 'heart-outline',
+          label: favori ? 'Retirer des favoris' : 'Ajouter aux favoris',
+          onPress: () => void basculerFavori(fiche.id),
         }}
       />
       <FicheView fiche={fiche} scrollY={scrollY} />
