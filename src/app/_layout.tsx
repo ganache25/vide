@@ -1,9 +1,11 @@
 import { DMSerifDisplay_400Regular, useFonts } from '@expo-google-fonts/dm-serif-display';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
+import { useEffect } from 'react';
+import { Platform, View } from 'react-native';
 
 import { Intro } from '../components/Intro';
+import { infosPage, titreComplet } from '../lib/titres';
 import { C, F } from '../theme';
 
 const theme = {
@@ -15,6 +17,12 @@ const theme = {
 export const unstable_settings = { anchor: '(tabs)' };
 
 export default function RootLayout() {
+  const chemin = usePathname();
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const infos = infosPage(chemin);
+    document.title = infos ? titreComplet(infos) : 'Knowtail';
+  }, [chemin]);
   const [pret, erreur] = useFonts({ DMSerifDisplay_400Regular });
   // Si la police ne se charge pas, l'application s'affiche quand même avec la police système.
   if (!pret && !erreur) return <View style={{ flex: 1, backgroundColor: C.bg }} />;

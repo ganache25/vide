@@ -166,8 +166,9 @@ export default function Socle() {
       <P muted>
         {partie === 'socle'
           ? 'Source : Socle des cocktails de référence, référentiel officiel des cocktails classiques (version finale 12-2024, édition 2025), qui remplace le carnet de cocktails contemporains de l’APEB.'
-          : 'Source : liste officielle des cocktails de l’IBA (International Bartenders Association, iba-world.com), traduite en français. Les historiques sont rédigés pour l’application ; TAV et coûts calculés avec une mercuriale indicative.'}
+          : 'Source : liste officielle des cocktails de l’IBA (International Bartenders Association, iba-world.com), traduite en français. Les historiques sont rédigés pour Knowtail ; TAV et coûts calculés avec une mercuriale indicative.'}
       </P>
+      <Ligne icone="book" titre="Sources et crédits" sousTitre="Documents, sites et photos utilisés" onPress={() => router.push('/credits')} />
     </Page>
   );
 }

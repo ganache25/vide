@@ -50,9 +50,9 @@ export default function Outils() {
           onPress={() => router.push('/editeur')}
         />
         <Ligne
-          icone="images"
-          titre="Crédits photo"
-          sousTitre="Auteurs et licences des photos d’illustration"
+          icone="book"
+          titre="Sources et crédits"
+          sousTitre="Documents, sites et photos utilisés par Knowtail"
           onPress={() => router.push('/credits')}
         />
       </Liste>

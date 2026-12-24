@@ -872,7 +872,7 @@ export const ARTICLES: Article[] = [
       {
         titre: 'Et le TAV ?',
         texte:
-          'Le calcul du socle, repris dans cette application, ne tient pas compte de l’eau de fonte : le cocktail servi est donc un peu moins fort que le TAV affiché.',
+          'Le calcul du socle, repris sur Knowtail, ne tient pas compte de l’eau de fonte : le cocktail servi est donc un peu moins fort que le TAV affiché.',
       },
     ],
   },

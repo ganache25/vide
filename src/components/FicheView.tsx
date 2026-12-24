@@ -298,7 +298,7 @@ export function FicheView({ fiche, scrollY }: { fiche: Fiche; scrollY?: Animated
         </View>
         <P muted>
           {fiche.source === 'iba'
-            ? 'TAV et coûts calculés avec la mercuriale indicative de l’application (décoration comptée à 10 % du coût matière).'
+            ? 'TAV et coûts calculés avec la mercuriale indicative de Knowtail (décoration comptée à 10 % du coût matière).'
             : fiche.source === 'socle'
             ? 'TAV calculé et coûts indicatifs établis avec la mercuriale du socle (décoration comptée à 10 % du coût matière) ; le TAV publié peut s’en écarter selon les produits retenus.'
             : `Décoration comptée à 10 % du coût matière. Prix de vente HT ${euro(c.prixHT)}, TVA ${c.tva} %.`}

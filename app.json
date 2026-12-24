@@ -33,6 +33,9 @@
     "backgroundColor": "#FBF8F6",
     "experiments": {
       "baseUrl": "/vide"
+    },
+    "extra": {
+      "site": "https://ganache25.github.io/vide"
     }
   }
 }

@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { Tabs } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Animated, Platform, StyleSheet, View, type ColorValue } from 'react-native';
+import { Animated, Platform, StyleSheet, View, useWindowDimensions, type ColorValue } from 'react-native';
 
 import { C, OMBRE_FORTE } from '../../theme';
 
@@ -43,6 +43,7 @@ const icone =
   ({ color, focused }: { color: ColorValue; focused: boolean }) => <IconeOnglet nom={nom} color={color} focused={focused} />;
 
 export default function TabsLayout() {
+  const { width } = useWindowDimensions();
   return (
     <Tabs
       screenOptions={{
@@ -55,7 +56,8 @@ export default function TabsLayout() {
         tabBarStyle: {
           position: 'absolute',
           bottom: 14,
-          marginHorizontal: 16,
+          // Sur grand écran, la barre garde la largeur de la colonne de contenu.
+          marginHorizontal: Math.max(16, (width - 720) / 2),
           height: 66,
           paddingTop: 8,
           paddingBottom: 8,

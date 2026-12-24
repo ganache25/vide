@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Verre } from '../../components/Illustrations';
 import { Compteur } from '../../components/fx';
@@ -9,6 +9,7 @@ import { FICHE_PAR_ID } from '../../data/tousCocktails';
 import { LIB_METHODE } from '../../data/types';
 import { calculer, euro } from '../../lib/calc';
 import { exporterCarte } from '../../lib/pdf';
+import { restaurerSauvegarde, telechargerSauvegarde } from '../../lib/sauvegarde';
 import { useFiches } from '../../lib/store';
 import { C, F, OMBRE, R, S } from '../../theme';
 import { normaliser } from '../../lib/texte';
@@ -47,7 +48,7 @@ export default function MesFiches() {
           </P>
           <P muted>
             Le TAV, la catégorie, le coût matière et le prix de vente se calculent pendant la saisie, avec les prix de
-            votre mercuriale (onglet Outils). Les fiches sont enregistrées sur cet appareil.
+            votre mercuriale (onglet Outils). Les fiches sont enregistrées dans ce navigateur.
           </P>
         </Card>
       ) : (
@@ -88,7 +89,34 @@ export default function MesFiches() {
           {liste.length === 0 ? <P muted>Aucune fiche ne correspond à cette recherche.</P> : null}
         </>
       )}
+      {charge && Platform.OS === 'web' ? <Sauvegarde /> : null}
     </Page>
+  );
+}
+
+function Sauvegarde() {
+  const [message, setMessage] = useState('');
+  return (
+    <Card>
+      <Titre>Sauvegarde</Titre>
+      <P muted>
+        Vos fiches, photos, favoris et prix ne sont enregistrés que dans ce navigateur. Téléchargez-les pour les garder ou
+        les reprendre sur un autre appareil : la restauration les ajoute à ce qui est déjà là.
+      </P>
+      <Bouton
+        label="Télécharger mes données"
+        icone="download-outline"
+        variante="contour"
+        onPress={() => void telechargerSauvegarde().catch(() => setMessage('Le fichier n’a pas pu être créé.'))}
+      />
+      <Bouton
+        label="Restaurer un fichier"
+        icone="folder-open-outline"
+        variante="contour"
+        onPress={() => void restaurerSauvegarde().then((m) => m && setMessage(m))}
+      />
+      {message ? <P>{message}</P> : null}
+    </Card>
   );
 }
 

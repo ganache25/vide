@@ -9,7 +9,7 @@ export default function Introuvable() {
       <Stack.Screen options={{ title: '' }} />
       <GrandTitre>Page introuvable</GrandTitre>
       <Card>
-        <P>Cette adresse ne correspond à aucune page de l’application.</P>
+        <P>Cette adresse ne correspond à aucune page de Knowtail.</P>
       </Card>
       <Bouton label="Revenir à l’accueil" icone="home" onPress={() => router.replace('/')} />
     </Page>

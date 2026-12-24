@@ -502,7 +502,7 @@ const DEFS: Def[] = [
     histo: 'Créé en 2009 par Giuseppe González à New York : l’aromatic bitters, d’ordinaire dosé au trait, devient l’ingrédient principal.',
     ing: [p('aromatic-bitters', null, 'Aromatic bitters (45 ml)'), p('sirop-orgeat', 30), p('citron', 22.5), p('rye', 15, 'Rye whiskey')],
     garniture: '', tech: SHAKER_COUPE, couleur: '#7A1F22',
-    nb: ['45 ml d’aromatic bitters : l’application ne compte pas cet ingrédient, dosé au trait, dans la contenance ni le TAV.'],
+    nb: ['45 ml d’aromatic bitters : Knowtail ne compte pas cet ingrédient, dosé au trait, dans la contenance ni le TAV.'],
   },
   {
     id: 've-n-to', nom: 'Ve.N.To', cat: NE, desc: 'Floral, miellé et acidulé', type: 'allday', methode: 'shaker', verre: 'Rocks', glace: 'cubes',

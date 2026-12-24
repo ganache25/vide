@@ -235,7 +235,7 @@ export default function FicheAlcool() {
               );
             })}
           </View>
-          <P muted>Touchez un cocktail encadré pour ouvrir sa fiche ; les autres sont cités pour la culture, sans recette dans l’application.</P>
+          <P muted>Touchez un cocktail encadré pour ouvrir sa fiche ; les autres sont cités pour la culture, sans recette sur Knowtail.</P>
         </Card>
       ) : null}
 

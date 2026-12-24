@@ -269,7 +269,7 @@ export default function Editeur() {
     try {
       await enregistrerFiche(propre);
     } catch {
-      return setErreur('L’enregistrement a échoué : le stockage de l’appareil est indisponible.');
+      return setErreur('L’enregistrement a échoué : le stockage du navigateur est plein ou indisponible.');
     }
     if (id === propre.id) router.dismissTo(`/fiche/${propre.id}`);
     else router.replace(`/fiche/${propre.id}`);

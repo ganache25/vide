@@ -1,5 +1,6 @@
 // Écran d'ouverture : le verre se remplit, le nom apparaît, puis l'écran s'efface.
 
+import { usePathname } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 
@@ -9,8 +10,21 @@ import { Verre } from './Illustrations';
 
 const NATIF = Platform.OS !== 'web';
 
+/** Sur le web, l'ouverture ne se joue qu'une fois par visite et seulement depuis l'accueil, pas sur un lien direct. */
+function aJouer(accueil: boolean) {
+  if (Platform.OS !== 'web') return true;
+  try {
+    if (!accueil || window.sessionStorage.getItem('intro')) return false;
+    window.sessionStorage.setItem('intro', '1');
+  } catch {
+    // Stockage refusé par le navigateur : l'ouverture se joue à chaque chargement.
+  }
+  return true;
+}
+
 export function Intro() {
-  const [visible, setVisible] = useState(true);
+  const accueil = usePathname() === '/';
+  const [visible, setVisible] = useState(() => aJouer(accueil));
   const texte = useRef(new Animated.Value(0)).current;
   const sortie = useRef(new Animated.Value(1)).current;
 

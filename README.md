@@ -1,7 +1,9 @@
 # Knowtail
 
-Application mobile (Expo / React Native) pour les professionnels du bar : fiches techniques rapides,
-cocktails de référence et connaissance des alcools.
+Site gratuit pour les professionnels et apprentis du bar : fiches techniques rapides, cocktails de référence
+et connaissance des alcools. En ligne : https://ganache25.github.io/vide/
+
+Construit avec Expo / React Native (version web).
 
 ## Contenu
 
@@ -42,7 +44,7 @@ cocktails de référence et connaissance des alcools.
 - **Photos** : l'utilisateur peut attacher sa propre photo à chaque fiche (réduite et enregistrée sur
   l'appareil, reprise dans le PDF). S'y ajoutent 16 photos d'illustration
   des produits, de Wikimedia Commons sous licences libres (`assets/photos`, crédits dans `src/data/photos.ts` et sur
-  l'écran « Crédits photo »).
+  l'écran « Sources et crédits »).
 - **Fiches ABF** : au niveau Complet, 14 produits reprennent les fiches du classeur « Liste des produits » de
   l'Association des Barmen de France (2020), d'après le dossier MAF Barman 2027 (`src/data/abf.json`), avec les
   points à vérifier ou mis à jour depuis 2020.
@@ -73,6 +75,18 @@ npm run ios
 npm run web
 npm run typecheck
 ```
+
+## Publication
+
+Chaque envoi sur la branche publiée lance `npm run publier` puis met en ligne le dossier `dist` (branche `gh-pages`).
+`scripts/publier.ts` écrit une page HTML par adresse, `sitemap.xml` et la page 404 ; titres et descriptions sont dans
+`src/lib/titres.ts`.
+
+Pour un domaine personnel, modifier dans `app.json` : `extra.site` (`https://exemple.fr`) et `experiments.baseUrl`
+(chaîne vide). Le fichier `CNAME` est alors créé automatiquement.
+
+Les données des visiteurs restent dans leur navigateur ; l'onglet « Mes fiches » permet de les télécharger et de les
+restaurer.
 
 ## Organisation
 

@@ -23,7 +23,7 @@ export default function MaFiche() {
       <Page>
         {charge ? (
           <Card>
-            <P>Cette fiche n’existe plus sur cet appareil.</P>
+            <P>Cette fiche n’existe pas dans ce navigateur.</P>
           </Card>
         ) : null}
       </Page>

@@ -29,6 +29,8 @@ function creerMagasin<T>(cle: string, initial: T, valide: (v: unknown) => boolea
 
   return {
     lire: () => valeur,
+    /** Résolue quand la lecture initiale est finie. */
+    pret: lecture,
     /**
      * Applique une modification et l'enregistre. Tant que la lecture initiale n'est pas finie, la modification
      * attend : sinon elle partirait d'une valeur vide et effacerait les données déjà enregistrées.
@@ -136,6 +138,29 @@ export function appliquerMercuriale(ingredients: Ingredient[]): Ingredient[] {
     if (!s || !i.pid || !PRODUIT_PAR_ID[i.pid]) return { ...i };
     return { ...i, prix: s.prix ?? i.prix, tav: s.tav ?? i.tav };
   });
+}
+
+// ───────────── Sauvegarde ─────────────
+
+export type Donnees = { fiches: Fiche[]; favoris: string[]; mercuriale: Mercuriale };
+
+export async function lireDonnees(): Promise<Donnees> {
+  await Promise.all([magasinFiches.pret, magasinFavoris.pret, magasinMercuriale.pret]);
+  return { fiches: magasinFiches.lire(), favoris: magasinFavoris.lire(), mercuriale: magasinMercuriale.lire() };
+}
+
+/** Ajoute des données à celles présentes ; à identifiant égal, la version restaurée l'emporte. */
+export async function restaurerDonnees(d: Donnees) {
+  const fusion = <T extends { id: string }>(anciens: T[], nouveaux: T[]) => {
+    const ids = new Set(nouveaux.map((x) => x.id));
+    return [...nouveaux, ...anciens.filter((x) => !ids.has(x.id))];
+  };
+  await magasinFiches.modifier((f) => fusion(f, d.fiches));
+  await magasinFavoris.modifier((f) => [...new Set([...f, ...d.favoris])]);
+  await magasinMercuriale.modifier((m) => ({
+    surcharges: { ...m.surcharges, ...d.mercuriale.surcharges },
+    perso: fusion(m.perso, d.mercuriale.perso),
+  }));
 }
 
 // ───────────── Niveau de détail de la culture produits ─────────────

@@ -62,3 +62,20 @@ export async function supprimerPhoto(id: string) {
   notifier();
   await AsyncStorage.removeItem(cle(id)).catch(() => {});
 }
+
+export async function lirePhoto(id: string): Promise<string | null> {
+  return AsyncStorage.getItem(cle(id)).catch(() => null);
+}
+
+/** Reprend une photo d'une sauvegarde ; refuse tout ce qui n'est pas une image encodée. */
+export async function restaurerPhoto(id: string, uri: unknown): Promise<boolean> {
+  if (typeof uri !== 'string' || !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(uri)) return false;
+  try {
+    await AsyncStorage.setItem(cle(id), uri);
+  } catch {
+    return false;
+  }
+  cache.set(id, uri);
+  notifier();
+  return true;
+}

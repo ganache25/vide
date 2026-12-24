@@ -22,11 +22,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx expo export --platform web
-      - name: Préparer le site
-        run: |
-          cp dist/index.html dist/404.html
-          touch dist/.nojekyll
+      - run: npm run typecheck
+      - run: npm run publier
       - name: Pousser sur la branche gh-pages
         run: |
           cd dist
