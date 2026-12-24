@@ -11,22 +11,16 @@ export default function Outils() {
 
   return (
     <Page onglet>
-      <GrandTitre sousTitre="Réviser, chiffrer, convertir.">Outils</GrandTitre>
+      <GrandTitre sousTitre="S’entraîner, chiffrer, convertir.">Outils</GrandTitre>
 
       <Hero
-        surtitre="Révision"
+        surtitre="Quiz"
         titre="Testez vos connaissances"
-        texte="Socle, classiques IBA, produits, matériel, culture bar, histoire, lexique : choisissez le thème et le nombre de questions.">
-        <Ligne icone="school" titre="Lancer le quiz" sousTitre="Sept thèmes, de 10 à 50 questions" onPress={() => router.push('/outils/quiz')} />
+        texte="Socle, classiques IBA, produits, matériel, culture bar, histoire, lexique et marques : choisissez le thème et le nombre de questions.">
+        <Ligne icone="school" titre="Lancer le quiz" sousTitre="Huit thèmes, de 10 à 50 questions" onPress={() => router.push('/outils/quiz')} />
       </Hero>
 
       <Liste>
-        <Ligne
-          icone="ribbon"
-          titre="Quiz MAF Barman 2027"
-          sousTitre="Socle, fiches produits ABF, histoire du cocktail et marques partenaires"
-          onPress={() => router.push('/outils/quiz-maf')}
-        />
         <Ligne
           icone="pricetags"
           titre="Ma mercuriale"

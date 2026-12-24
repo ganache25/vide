@@ -1,16 +1,11 @@
-// Banque de questions du quiz d'entraînement MAF Barman 2027.
-// Règle : chaque question, chaque bonne réponse et chaque explication proviennent uniquement de deux
-// documents fournis par l'utilisateur :
-//   - « Dossier MAF Barman 2027 — Culture produits » (fiches de l'ABF, classeur « Liste des produits », 2020) ;
-//   - « Histoire du cocktail — Dossier de révision ».
-// Les points que ces dossiers signalent eux-mêmes comme douteux ou corrigés depuis (mention XO de
-// l'armagnac, ver de la tequila, Moka, 7 Up, Mendeleïev, statut du Vermouth de Chambéry, amendement de
-// fin de Prohibition, date du Cosmopolitan, date du Gin Tonic, ville du Ritz) ne font l'objet d'aucune question.
-// Les mauvaises réponses proposées sont, autant que possible, d'autres valeurs tirées des mêmes documents.
+// Banque de questions du quiz : fiches produits de l'Association des Barmen de France (ABF, 2020) et histoire
+// du cocktail. Les points douteux ou corrigés depuis (mention XO de l'armagnac, ver de la tequila, Moka, 7 Up,
+// Mendeleïev, statut du Vermouth de Chambéry, amendement de fin de Prohibition, dates du Cosmopolitan et du
+// Gin Tonic, ville du Ritz) ne font l'objet d'aucune question.
 
-import { PARTENAIRES } from './partenaires';
+import { SOCIETES } from './societes';
 
-export type QuestionMaf = {
+export type QuestionBanque = {
   /** Produit concerné (identifiant de fiche) ou « histoire ». */
   sujet: string;
   /** Page ou partie du document source. */
@@ -21,7 +16,7 @@ export type QuestionMaf = {
   explication?: string;
 };
 
-const q = (sujet: string, source: string, enonce: string, bonne: string, faux: string[], explication?: string): QuestionMaf => ({
+const q = (sujet: string, source: string, enonce: string, bonne: string, faux: string[], explication?: string): QuestionBanque => ({
   sujet,
   source,
   enonce,
@@ -47,11 +42,11 @@ export const NOMS_SUJETS: Record<string, string> = {
   sodas: 'Sodas',
   histoire: 'Histoire du cocktail',
   socle: 'Socle des cocktails de référence',
-  partenaires: 'Partenaires MAF 2027',
-  ...Object.fromEntries(PARTENAIRES.map((p) => [p.id, p.nom])),
+  marques: 'Marques',
+  ...Object.fromEntries(SOCIETES.map((p) => [p.id, p.nom])),
 };
 
-/** Fiche de l'application où relire le produit. */
+/** Page où relire le produit. */
 export const LIENS_SUJETS: Record<string, string> = {
   vermouth: '/alcool/vermouth',
   porto: '/alcool/vins-mutes',
@@ -68,14 +63,14 @@ export const LIENS_SUJETS: Record<string, string> = {
   cafe: '/alcool/cafe',
   sodas: '/alcool/sodas',
   socle: '/guide',
-  partenaires: '/partenaires',
-  ...Object.fromEntries(PARTENAIRES.map((p) => [p.id, '/partenaires'])),
+  marques: '/marques',
+  ...Object.fromEntries(SOCIETES.map((p) => [p.id, '/marques'])),
 };
 
-const ABF = (p: string) => `Fiche ABF ${p}`;
+const ABF = (_page: string) => 'Fiche ABF';
 const H = 'Histoire du cocktail';
 
-export const BANQUE_PRODUITS: QuestionMaf[] = [
+export const BANQUE_PRODUITS: QuestionBanque[] = [
   // ───────────── Vermouth (P4) ─────────────
   q('vermouth', ABF('P4'), 'D’où vient le mot « vermouth » ?', 'De « wermut », absinthe en allemand', ['De « vinum », vin en latin', 'Du nom de la ville de Vermont', 'De « vermut », le vin catalan'], 'Le mot vermouth vient de « wermut », qui veut dire absinthe en allemand.'),
   q('vermouth', ABF('P4'), 'Qui crée le premier vermouth, à Turin, en 1786 ?', 'Antonio Benedetto Carpano', ['Joseph Noilly', 'Gaspare Campari', 'Louis Dolin']),
@@ -167,7 +162,7 @@ export const BANQUE_PRODUITS: QuestionMaf[] = [
   q('armagnac', ABF('P9'), 'Comment appelle-t-on le chai obscur où séjournent les eaux-de-vie les plus anciennes ?', 'Le paradis', ['La part des anges', 'Le compte 00', 'La dame-jeanne']),
   q('armagnac', ABF('P9'), 'Comment appelle-t-on les bonbonnes de verre où l’on conserve les très vieilles eaux-de-vie ?', 'Les dames-jeannes', ['Les pièces', 'Les foudres', 'Les belons']),
   q('armagnac', ABF('P9'), 'Entre quelles valeurs se situe le titre des eaux-de-vie d’armagnac à la sortie de l’alambic ?', 'Entre 52 % et 72,4 %', ['Entre 28 % et 32 %', 'Entre 65 % et 75 %', 'Entre 38 % et 48 %']),
-  q('armagnac', ABF('P9'), 'Selon la fiche, qui a introduit l’alambic en Armagnac ?', 'Les Arabes', ['Les Romains', 'Les Celtes', 'Les Hollandais'], 'Les Romains introduisirent la vigne, les Arabes l’alambic et les Celtes le fût.'),
+  q('armagnac', ABF('P9'), 'Selon la fiche ABF, qui a introduit l’alambic en Armagnac ?', 'Les Arabes', ['Les Romains', 'Les Celtes', 'Les Hollandais'], 'Les Romains introduisirent la vigne, les Arabes l’alambic et les Celtes le fût.'),
 
   // ───────────── Calvados (P10) ─────────────
   q('calvados', ABF('P10'), 'Quel titre minimum doit avoir le cidre à distiller ?', '4,5 % vol.', ['9 % vol.', '3,5 % vol.', '7,5 % vol.']),
@@ -181,7 +176,7 @@ export const BANQUE_PRODUITS: QuestionMaf[] = [
   q('calvados', ABF('P10'), 'Quand commence la campagne de distillation du calvados ?', 'Le 1er juillet', ['Le 1er avril', 'Le 1er octobre', 'Le 31 mars']),
   q('calvados', ABF('P10'), 'Quel âge minimum pour un calvados VSOP ?', '4 ans', ['2 ans', '3 ans', '6 ans']),
   q('calvados', ABF('P10'), 'Quel âge minimum pour un calvados Hors d’âge ou XO ?', '6 ans', ['4 ans', '10 ans', '3 ans']),
-  q('calvados', ABF('P10'), 'Quel cocktail classique la fiche associe-t-elle au calvados ?', 'Jack Rose', ['Sidecar', 'French 75', 'Stinger']),
+  q('calvados', ABF('P10'), 'Quel cocktail classique la fiche ABF associe-t-elle au calvados ?', 'Jack Rose', ['Sidecar', 'French 75', 'Stinger']),
   q('calvados', ABF('P10'), 'Que signifie la mention « production fermière » ?', 'Tout est fait sur l’exploitation, de la récolte à la mise en bouteille', ['Le calvados vient d’un seul verger', 'Le calvados n’est pas réduit', 'Le calvados est millésimé']),
 
   // ───────────── Cognac (P11) ─────────────
@@ -270,7 +265,7 @@ export const BANQUE_PRODUITS: QuestionMaf[] = [
   q('pisco', ABF('P16'), 'Qu’est-ce qu’un Pisco Puro ?', 'Un pisco d’une seule variété de raisin', ['Un assemblage de plusieurs variétés', 'Un pisco de moût à fermentation interrompue', 'Un pisco vieilli']),
   q('pisco', ABF('P16'), 'Qu’est-ce qu’un Pisco Acholado ?', 'Un assemblage de diverses variétés de raisins', ['Un pisco d’une seule variété', 'Un pisco de moût frais à fermentation interrompue', 'Un pisco aromatisé']),
   q('pisco', ABF('P16'), 'Qu’est-ce qu’un Pisco Mosto Verde ?', 'Un pisco de moûts frais à la fermentation interrompue', ['Un assemblage de variétés', 'Un pisco d’une seule variété', 'Un pisco aux herbes']),
-  q('pisco', ABF('P16'), 'Combien de cépages de pisco la fiche cite-t-elle ?', '8', ['5', '12', '3']),
+  q('pisco', ABF('P16'), 'Combien de cépages de pisco la fiche ABF cite-t-elle ?', '8', ['5', '12', '3']),
   q('pisco', ABF('P16'), 'Quel organisme péruvien autorise l’usage de l’appellation « Pisco » ?', 'L’INDECOPI', ['L’IVPD', 'Le CIVC', 'L’INAO']),
   q('pisco', ABF('P16'), 'Quelle quantité de pisco dans la recette ABF du Pisco Sour ?', '4 cl', ['6 cl', '5 cl', '3 cl']),
 
@@ -305,7 +300,7 @@ export const BANQUE_PRODUITS: QuestionMaf[] = [
   q('sodas', ABF('P18'), 'En quelle année est créée la gamme Fever Tree ?', '2004', ['1970', '2017', '1959']),
 ];
 
-export const BANQUE_HISTOIRE: QuestionMaf[] = [
+export const BANQUE_HISTOIRE: QuestionBanque[] = [
   q('histoire', H, 'Vers quelle date naît le punch ?', 'Vers 1632', ['Vers 1740', 'En 1688', 'En 1806']),
   q('histoire', H, 'Dans quel pays naît le punch ?', 'En Inde', ['Aux Antilles britanniques', 'En Angleterre', 'Aux Pays-Bas']),
   q('histoire', H, 'D’où vient le mot « punch » ?', 'Du hindi « panch », cinq', ['De l’anglais « punch », coup', 'Du nom d’un capitaine anglais', 'De l’arak']),
@@ -320,7 +315,7 @@ export const BANQUE_HISTOIRE: QuestionMaf[] = [
   q('histoire', H, 'Selon quelle théorie le mot « cocktail » viendrait-il de La Nouvelle-Orléans ?', 'Le coquetier', ['Le cheval à queue de coq', 'La princesse Coctel', 'Les fonds de tonneaux']),
   q('histoire', H, 'Quelle théorie sur le mot « cocktail » situe son origine au Mexique ?', 'La princesse Coctel', ['Le coquetier', 'Les plumes de coq', 'Le cheval à queue de coq']),
   q('histoire', H, 'Selon la théorie des fonds de tonneaux, que désignait le « cock tailing » ?', 'Un verre tiré au robinet des résidus de rhum et de brandy', ['Un cheval à la queue relevée', 'Une plume de coq dans le verre', 'Une boisson servie dans un coquetier']),
-  q('histoire', H, 'Que faut-il dire au jury sur les théories de l’origine du mot « cocktail » ?', 'Qu’aucune n’est prouvée : ce sont des légendes', ['Que celle du coquetier est la bonne', 'Que le mot vient du Mexique', 'Que Jerry Thomas l’a inventé']),
+  q('histoire', H, 'Que peut-on dire des théories sur l’origine du mot « cocktail » ?', 'Qu’aucune n’est prouvée : ce sont des légendes', ['Que celle du coquetier est la bonne', 'Que le mot vient du Mexique', 'Que Jerry Thomas l’a inventé']),
   q('histoire', H, 'Quand le mot « cocktail » apparaît-il pour la première fois à l’imprimé ?', 'En mai 1806', ['En 1862', 'Vers 1740', 'Dans les années 1890']),
   q('histoire', H, 'Dans quelle ville paraissait le journal où le mot « cocktail » est imprimé en 1806 ?', 'Hudson, dans l’État de New York', ['New York', 'La Nouvelle-Orléans', 'Londres']),
   q('histoire', H, 'Comment s’appelait ce journal de 1806 ?', 'The Balance and Columbian Repository', ['The Bar-Tender’s Guide', 'The New York Times', 'The Bon Vivant’s Companion']),
@@ -343,7 +338,7 @@ export const BANQUE_HISTOIRE: QuestionMaf[] = [
   q('histoire', H, 'En quelle année William Boothby publie-t-il son ouvrage ?', '1891', ['1881', '1876', '1922']),
   q('histoire', H, 'Combien de temps Ada Coleman a-t-elle été chef barmaid au Savoy ?', '23 ans', ['10 ans', '30 ans', '5 ans']),
   q('histoire', H, 'Quel cocktail Ada Coleman a-t-elle inventé ?', 'Le Hanky Panky', ['La White Lady', 'Le Side Car', 'Le Blue Blazer']),
-  q('histoire', H, 'Quels sont les ingrédients du Hanky Panky selon le dossier ?', 'Gin, vermouth, Fernet Branca', ['Gin, triple sec, citron', 'Cognac, triple sec, citron', 'Rhum, citron, sucre']),
+  q('histoire', H, 'Quels sont les ingrédients du Hanky Panky ?', 'Gin, vermouth, Fernet Branca', ['Gin, triple sec, citron', 'Cognac, triple sec, citron', 'Rhum, citron, sucre']),
   q('histoire', H, 'Dans quelle ville Trader Vic a-t-il été un pionnier de la culture Tiki ?', 'San Francisco', ['Hollywood', 'Honolulu', 'New York']),
   q('histoire', H, 'Dans quelle ville Don the Beachcomber a-t-il été un pionnier de la culture Tiki ?', 'Hollywood', ['San Francisco', 'La Havane', 'Miami']),
   q('histoire', H, 'Quel livre Harry McElhone publie-t-il en 1922 ?', 'ABC of Mixing Cocktails', ['The Bar-Tender’s Guide', 'How to Mix Drinks', 'The Savoy Cocktail Book']),
@@ -353,7 +348,7 @@ export const BANQUE_HISTOIRE: QuestionMaf[] = [
   q('histoire', H, 'Comment appelle-t-on les débits clandestins de la Prohibition ?', 'Les speakeasies', ['Les Gin Palaces', 'Les tavernes', 'Les saloons']),
   q('histoire', H, 'Où part travailler Harry Craddock pendant la Prohibition ?', 'Au Savoy de Londres', ['Au Ritz', 'Au Harry’s New York Bar', 'À la Florida']),
   q('histoire', H, 'Quelle est l’origine de Frank Meier, directeur du bar du Ritz ?', 'Autrichienne', ['Américaine', 'Anglaise', 'Allemande']),
-  q('histoire', H, 'Quels classiques datent de l’époque de la Prohibition, selon le dossier ?', 'Side Car, White Lady, Red Lion', ['Moscow Mule, White Russian, Tequila Sunrise', 'Mai Tai, Zombie, Scorpion', 'Tom & Jerry, Blue Blazer']),
+  q('histoire', H, 'Quels classiques datent de l’époque de la Prohibition ?', 'Side Car, White Lady, Red Lion', ['Moscow Mule, White Russian, Tequila Sunrise', 'Mai Tai, Zombie, Scorpion', 'Tom & Jerry, Blue Blazer']),
   q('histoire', H, 'Entre quelles dates le cocktail reste-t-il « en sommeil » ?', 'De 1945 à 1980', ['De 1920 à 1933', 'De 1933 à 1945', 'De 1890 à 1920']),
   q('histoire', H, 'Que permet l’arrivée du mixeur électrique dans les années 30 ?', 'L’effet granité : le frozen', ['La glace pilée : le frappé', 'La glace artificielle', 'Le flair']),
   q('histoire', H, 'En quelle année Constantino Ribalaigua devient-il propriétaire de la Florida ?', '1918', ['1923', '1940', '1933']),

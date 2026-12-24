@@ -1,10 +1,8 @@
-// Questions supplémentaires, avec la même règle que data/quizMaf : uniquement des faits tirés des documents
-// fournis (Socle des cocktails de référence ; dossier « Culture produits » de l'ABF ; dossier « Histoire du
-// cocktail »). Les points que ces dossiers signalent comme douteux restent exclus.
+// Questions supplémentaires : fiches ABF, histoire du cocktail et socle. Mêmes exclusions que data/banqueQuiz.
 
-import type { QuestionMaf } from './quizMaf';
+import type { QuestionBanque } from './banqueQuiz';
 
-const q = (sujet: string, source: string, enonce: string, bonne: string, faux: string[], explication?: string): QuestionMaf => ({
+const q = (sujet: string, source: string, enonce: string, bonne: string, faux: string[], explication?: string): QuestionBanque => ({
   sujet,
   source,
   enonce,
@@ -13,11 +11,11 @@ const q = (sujet: string, source: string, enonce: string, bonne: string, faux: s
   explication,
 });
 
-const ABF = (p: string) => `Fiche ABF ${p}`;
+const ABF = (_page: string) => 'Fiche ABF';
 const H = 'Histoire du cocktail';
 const SOCLE = 'Socle des cocktails de référence';
 
-export const PLUS_PRODUITS: QuestionMaf[] = [
+export const PLUS_PRODUITS: QuestionBanque[] = [
   // ───────────── Vermouth ─────────────
   q('vermouth', ABF('P4'), 'Comment Hippocrate appelait-il son vin mêlé d’absinthe et d’origan ?', '« Vinum absinthiatum », ou vin d’Hippocrate', ['« Wermut »', '« Aqua vitae »', '« Vinum vermouthis »']),
   q('vermouth', ABF('P4'), 'Sur quelle base est élaboré le vermouth rosé ?', 'Du vin blanc additionné de vin rouge', ['Du vin rosé uniquement', 'Du vin rouge coloré au caramel', 'Une mistelle de raisin noir']),
@@ -29,11 +27,11 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('vermouth', ABF('P4'), 'D’où proviennent essentiellement les cépages des vermouths français ?', 'Du Gers', ['De Savoie', 'Du Bordelais', 'De Champagne']),
   q('vermouth', ABF('P4'), 'Quel est l’arôme de la Chambéryzette ?', 'La fraise', ['La vanille', 'La framboise', 'L’orange']),
   q('vermouth', ABF('P4'), 'Avec quel arôme est aromatisé le Carpano Antica Formula ?', 'La vanille', ['La fraise', 'La gentiane', 'Le gingembre']),
-  q('vermouth', ABF('P4'), 'Quelle marque de vermouth la fiche cite-t-elle pour les États-Unis ?', 'Vya', ['Martini', 'Routin', 'Gancia']),
+  q('vermouth', ABF('P4'), 'Quelle marque de vermouth la fiche ABF cite-t-elle pour les États-Unis ?', 'Vya', ['Martini', 'Routin', 'Gancia']),
   q('vermouth', ABF('P4'), 'Quels sont les principaux pays producteurs de vermouth ?', 'France, Italie, Suisse', ['France, Espagne, Portugal', 'Italie, Allemagne, Autriche', 'États-Unis, Italie, France']),
   q('vermouth', ABF('P4'), 'Quelle étape précède l’embouteillage du vermouth ?', 'La stabilisation par le froid, puis le filtrage', ['Le mutage', 'La double distillation', 'Le remuage']),
   q('vermouth', ABF('P4'), 'Par quoi peut se faire le sucrage d’un vermouth ?', 'Sucre de canne ou de betterave, mistelle, ou caramélisation', ['Miel uniquement', 'Sirop d’agave', 'Moût concentré de pomme']),
-  q('vermouth', ABF('P4'), 'Quelles marques de vermouth la fiche cite-t-elle pour la France ?', 'Noilly Prat, Dolin, Routin', ['Carpano, Cinzano, Gancia', 'Martini, Vya, Dolin', 'Lillet, Byrrh, Suze']),
+  q('vermouth', ABF('P4'), 'Quelles marques de vermouth la fiche ABF cite-t-elle pour la France ?', 'Noilly Prat, Dolin, Routin', ['Carpano, Cinzano, Gancia', 'Martini, Vya, Dolin', 'Lillet, Byrrh, Suze']),
 
   // ───────────── Porto ─────────────
   q('porto', ABF('P5'), 'Comment se font les vendanges du porto ?', 'À la main', ['À la machine', 'Au peigne', 'Par secouage des pieds de vigne']),
@@ -99,7 +97,7 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('liqueurs', ABF('P8'), 'Le vieillissement des liqueurs est-il obligatoire ?', 'Non, il est facultatif', ['Oui, 2 ans minimum', 'Oui, 6 mois minimum', 'Seulement pour les crèmes']),
   q('liqueurs', ABF('P8'), 'Avec quels filtres élimine-t-on les impuretés avant la mise en bouteille ?', 'Des filtres en cellulose', ['Du charbon de bois', 'Du sable', 'Des filtres de polissage']),
   q('liqueurs', ABF('P8'), 'À partir de quoi sont élaborées les cream liqueurs ?', 'De produits laitiers', ['De fruits', 'De fèves de cacao', 'De bonbons']),
-  q('liqueurs', ABF('P8'), 'Dans quelle catégorie la fiche range-t-elle la crème de Bêtises de Cambrai ?', 'Les liqueurs ou crèmes de bonbons', ['Les liqueurs de fruits', 'Les liqueurs de plantes', 'Les cream liqueurs']),
+  q('liqueurs', ABF('P8'), 'Dans quelle catégorie la fiche ABF range-t-elle la crème de Bêtises de Cambrai ?', 'Les liqueurs ou crèmes de bonbons', ['Les liqueurs de fruits', 'Les liqueurs de plantes', 'Les cream liqueurs']),
   q('liqueurs', ABF('P8'), 'Quelle quantité minimale de sucre doit contenir une liqueur de fruits ou de plantes ?', '100 g par litre', ['250 g par litre', '400 g par litre', '40 g par litre']),
   q('liqueurs', ABF('P8'), 'Quelle quantité minimale de sucre doit contenir une crème de cassis de Bourgogne ?', '450 g par litre', ['400 g par litre', '250 g par litre', '500 g par litre']),
   q('liqueurs', ABF('P8'), 'Quelle eau utilise-t-on pour les liqueurs ?', 'De l’eau déminéralisée', ['De l’eau de source', 'De l’eau gazeuse', 'De l’eau de pluie']),
@@ -119,7 +117,7 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('armagnac', ABF('P9'), 'Quel est légalement l’âge d’un armagnac d’assemblage ?', 'Celui de la plus jeune eau-de-vie', ['La moyenne de l’assemblage', 'Celui de la plus vieille eau-de-vie', 'La date de mise en bouteille']),
   q('armagnac', ABF('P9'), 'Que sont les « petites eaux » de l’armagnac ?', 'Un mélange d’eau distillée et d’armagnac pour réduire le degré', ['Le brouillis', 'Les têtes de distillation', 'Les eaux de rinçage des fûts']),
   q('armagnac', ABF('P9'), 'Avec quoi rince-t-on les bouteilles avant la mise en bouteille ?', 'Avec de l’armagnac', ['Avec de l’eau distillée', 'Avec de l’alcool neutre', 'Avec du vin blanc']),
-  q('armagnac', ABF('P9'), 'Selon la fiche, qui a introduit le fût en Armagnac ?', 'Les Celtes', ['Les Romains', 'Les Arabes', 'Les Hollandais']),
+  q('armagnac', ABF('P9'), 'Selon la fiche ABF, qui a introduit le fût en Armagnac ?', 'Les Celtes', ['Les Romains', 'Les Arabes', 'Les Hollandais']),
   q('armagnac', ABF('P9'), 'De quelle ville Vital Dufour était-il prieur ?', 'Eauze (et Saint-Mont)', ['Condom', 'Auch', 'Nogaro']),
   q('armagnac', ABF('P9'), 'Entre quelles années le phylloxéra détruit-il presque tout le vignoble d’Armagnac ?', '1870 à 1878', ['1909 à 1936', '1310 à 1350', '1688 à 1700']),
   q('armagnac', ABF('P9'), 'Quand l’armagnac est-il reconnu en AOC ?', 'Le 6 août 1936', ['Le 25 mai 1909', 'Le 27 mai 2005', 'Le 29 juin 1936']),
@@ -200,7 +198,7 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('vodka', ABF('P14'), 'Avec quelle eau ramène-t-on la vodka au degré désiré ?', 'De l’eau adoucie', ['De l’eau de mer', 'De l’eau gazeuse', 'De l’eau de pluie']),
   q('vodka', ABF('P14'), 'Qui rapporte la pratique de la distillation d’Italie en Russie en 1430 ?', 'Le moine Isidor', ['Ivan IV', 'Tobias Lowitz', 'Alexandre III']),
   q('vodka', ABF('P14'), 'À quelle juridiction les Russes ont-ils eu recours dans la querelle sur l’origine de la vodka ?', 'La Cour de justice européenne', ['L’ONU', 'Le tribunal de Moscou', 'L’Organisation mondiale du commerce']),
-  q('vodka', ABF('P14'), 'Comment la fiche définit-elle la vodka ?', 'La distillation, après fermentation, de tous produits fermentescibles d’origine agricole', ['Une eau-de-vie de seigle uniquement', 'Un alcool neutre aromatisé au genièvre', 'Une eau-de-vie de pomme de terre uniquement']),
+  q('vodka', ABF('P14'), 'Comment la fiche ABF définit-elle la vodka ?', 'La distillation, après fermentation, de tous produits fermentescibles d’origine agricole', ['Une eau-de-vie de seigle uniquement', 'Un alcool neutre aromatisé au genièvre', 'Une eau-de-vie de pomme de terre uniquement']),
   q('vodka', ABF('P14'), 'Comment est décrite une vodka naturelle ?', 'Incolore, inodore et de saveur douce', ['Ambrée et boisée', 'Parfumée aux herbes', 'Sucrée et fruitée']),
   q('vodka', ABF('P14'), 'Quel est le nom latin de l’herbe de la Zubrowka ?', 'Hierochloe odorata', ['Agave tequilana', 'Coffea arabica', 'Juniperus communis']),
   q('vodka', ABF('P14'), 'À quelle distance de Varsovie se trouve le parc de Bialowieza ?', 'Environ 250 km à l’est', ['Environ 50 km au nord', 'Environ 500 km au sud', 'Dans Varsovie même']),
@@ -208,7 +206,7 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('vodka', ABF('P14'), 'De quelle couleur est la Starka ?', 'Brun clair', ['Incolore', 'Verte', 'Rouge']),
   q('vodka', ABF('P14'), 'Avec quelles feuilles la Starka est-elle redistillée ?', 'Des feuilles de pommier de Crimée et de poirier', ['Des feuilles de menthe', 'Des feuilles de vigne', 'Des feuilles de tabac']),
   q('vodka', ABF('P14'), 'Quel est le degré minimum de la vodka en Europe ?', '37,5 % vol.', ['40 % vol.', '38 % vol.', '35 % vol.']),
-  q('vodka', ABF('P14'), 'Quels pays la fiche cite-t-elle parmi les principaux producteurs de vodka ?', 'Russie, Pologne, Suède, Finlande, France, Danemark, USA', ['Russie et Pologne uniquement', 'Pologne, Ukraine, Biélorussie', 'Russie, Japon, Mexique']),
+  q('vodka', ABF('P14'), 'Quels pays la fiche ABF cite-t-elle parmi les principaux producteurs de vodka ?', 'Russie, Pologne, Suède, Finlande, France, Danemark, USA', ['Russie et Pologne uniquement', 'Pologne, Ukraine, Biélorussie', 'Russie, Japon, Mexique']),
 
   // ───────────── Tequila ─────────────
   q('tequila', ABF('P13'), 'Combien de tonnes d’agave peut contenir un four traditionnel ?', 'Jusqu’à 50 tonnes', ['Jusqu’à 2 tonnes', 'Jusqu’à 500 tonnes', 'Jusqu’à 5 tonnes']),
@@ -224,8 +222,8 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('tequila', ABF('P13'), 'Quelle boisson les Aztèques tiraient-ils de la sève du maguey ?', 'Le pulque', ['Le mezcal', 'L’agua miel', 'La tequila']),
   q('tequila', ABF('P13'), 'Comment les Espagnols nomment-ils l’alcool d’agave au XVIe siècle ?', '« Le vino mezcal »', ['« Le pulque »', '« La tequila »', '« L’aguardiente »']),
   q('tequila', ABF('P13'), 'Au XVIIe siècle, pour quoi la ville de Tequila devient-elle célèbre ?', 'Pour son mezcal de grande qualité', ['Pour son pulque', 'Pour ses agaves sauvages', 'Pour ses fûts de chêne']),
-  q('tequila', ABF('P13'), 'Quels cocktails classiques la fiche associe-t-elle à la tequila ?', 'Margarita, Tequila Sunrise, Téquini', ['Mojito, Daiquiri, Cuba Libre', 'Paloma, Batanga, Mexican Mule', 'Bloody Maria, Sangrita, Michelada']),
-  q('tequila', ABF('P13'), 'Quels États produisent la tequila selon la fiche ?', 'Jalisco, Nayarit, Tamaulipas, Michoacán, Guanajuato', ['Jalisco et Oaxaca', 'Oaxaca, Puebla, Guerrero', 'Jalisco uniquement']),
+  q('tequila', ABF('P13'), 'Quels cocktails classiques la fiche ABF associe-t-elle à la tequila ?', 'Margarita, Tequila Sunrise, Téquini', ['Mojito, Daiquiri, Cuba Libre', 'Paloma, Batanga, Mexican Mule', 'Bloody Maria, Sangrita, Michelada']),
+  q('tequila', ABF('P13'), 'Quels États produisent la tequila selon la fiche ABF ?', 'Jalisco, Nayarit, Tamaulipas, Michoacán, Guanajuato', ['Jalisco et Oaxaca', 'Oaxaca, Puebla, Guerrero', 'Jalisco uniquement']),
   q('tequila', ABF('P13'), 'Pourquoi appelle-t-on l’Agave Tequilana Weber « agave bleue » ?', 'À cause de sa couleur bleutée', ['À cause de ses fleurs bleues', 'Du nom de son découvreur', 'À cause de la couleur de la tequila']),
 
   // ───────────── Rhum ─────────────
@@ -236,7 +234,7 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('rhum', ABF('P15'), 'Quelles colonnes compose l’alambic du rhum agricole ?', 'Une colonne d’épuisement et une colonne de concentration', ['Une seule colonne', 'Deux alambics à repasse', 'Une colonne et un panier Carterhead']),
   q('rhum', ABF('P15'), 'Quel titre peut atteindre l’eau-de-vie d’un rhum industriel léger, style cubain ?', '75 % à 96 %', ['65 % à 75 %', '52 % à 72,4 %', '38 % à 48 %']),
   q('rhum', ABF('P15'), 'Dans quoi stocke-t-on le rhum blanc ?', 'Dans des foudres vitrifiés', ['Dans des fûts de chêne neufs', 'Dans des dames-jeannes', 'Dans des fûts de bourbon']),
-  q('rhum', ABF('P15'), 'Selon la fiche, à quelle vitesse vieillit un rhum en Martinique par rapport à la métropole ?', 'Deux fois plus vite', ['À la même vitesse', 'Deux fois moins vite', 'Dix fois plus vite']),
+  q('rhum', ABF('P15'), 'Selon la fiche ABF, à quelle vitesse vieillit un rhum en Martinique par rapport à la métropole ?', 'Deux fois plus vite', ['À la même vitesse', 'Deux fois moins vite', 'Dix fois plus vite']),
   q('rhum', ABF('P15'), 'Quel est le degré minimum d’un rhum industriel ou traditionnel ?', '37,5 % vol.', ['40 % vol.', '35 % vol.', '45 % vol.']),
   q('rhum', ABF('P15'), 'Quand Christophe Colomb introduit-il la canne à sucre aux Antilles ?', 'En 1493', ['En 1492', 'En 1635', 'En 1694']),
   q('rhum', ABF('P15'), 'En quelle année les colons français s’installent-ils aux Antilles ?', '1635', ['1493', '1694', '1884']),
@@ -260,7 +258,7 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('pisco', ABF('P16'), 'Entre quelles valeurs varie la température moyenne annuelle de la zone du pisco ?', 'Entre 18,5 °C et 22,4 °C', ['Entre 8 °C et 10 °C', 'Entre 24,4 °C et 30,8 °C', 'Entre 11,6 °C et 16,7 °C']),
   q('pisco', ABF('P16'), 'D’où vient l’eau d’irrigation de la zone du pisco ?', 'Des crues des cours d’eau au pied de la cordillère des Andes', ['Des pluies abondantes', 'De la mer', 'De nappes souterraines profondes']),
   q('pisco', ABF('P16'), 'Quels sols caractérisent la zone du pisco ?', 'Argileux, sablonneux et calcaires en proportions équivalentes', ['Granitiques', 'Volcaniques uniquement', 'Sables fauves']),
-  q('pisco', ABF('P16'), 'Quelles régions la fiche cite-t-elle comme origines du pisco ?', 'Lima, Ica, Arequipa, Moquegua, Tacna', ['Lima, Cuzco, Puno', 'Atacama et Coquimbo', 'Ica et Arequipa uniquement']),
+  q('pisco', ABF('P16'), 'Quelles régions la fiche ABF cite-t-elle comme origines du pisco ?', 'Lima, Ica, Arequipa, Moquegua, Tacna', ['Lima, Cuzco, Puno', 'Atacama et Coquimbo', 'Ica et Arequipa uniquement']),
   q('pisco', ABF('P16'), 'Quand l’appellation d’origine « Pisco » est-elle protégée au Pérou ?', 'Le 12 décembre 1990', ['Le 5 novembre 1996', 'En 1978', 'En 2006']),
   q('pisco', ABF('P16'), 'Que doit mentionner l’étiquette d’un pisco ?', 'Le type de raisin et l’adresse du viticulteur', ['L’âge du pisco', 'Le nom du maître de chai', 'Le degré de sucre']),
   q('pisco', ABF('P16'), 'Quelles quantités de citron vert et de sirop dans la recette ABF du Pisco Sour ?', '1,5 cl de chacun', ['3 cl et 2 cl', '2 cl de chacun', '1 cl de chacun']),
@@ -273,7 +271,7 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('cafe', ABF('P17'), 'Dans quoi conserverait-on le café Blue Mountain ?', 'Dans des tonneaux de chêne ayant contenu du rhum', ['Dans des sacs de jute', 'Dans des boîtes en fer', 'Dans des jarres en argile']),
   q('cafe', ABF('P17'), 'Comment appelle-t-on la couleur brune intermédiaire du café en torréfaction ?', '« Robe de moine »', ['« Brun ardent »', '« Moka »', '« Café crème »']),
   q('cafe', ABF('P17'), 'De combien le grain gonfle-t-il à la torréfaction ?', '60 %', ['20 %', '5 %', '100 %']),
-  q('cafe', ABF('P17'), 'Quelle méthode naturelle de décaféination la fiche cite-t-elle ?', 'L’eau et le CO2', ['Le chlorure de méthylène', 'L’acétate d’éthyle', 'La torréfaction longue']),
+  q('cafe', ABF('P17'), 'Quelle méthode naturelle de décaféination la fiche ABF cite-t-elle ?', 'L’eau et le CO2', ['Le chlorure de méthylène', 'L’acétate d’éthyle', 'La torréfaction longue']),
   q('cafe', ABF('P17'), 'Que veut dire « Kawa » ?', 'Force, élan et vitalité', ['Baie rouge', 'Petit jus', 'Boisson noire']),
   q('cafe', ABF('P17'), 'Vers quelle année le café fait-il son entrée officielle à la cour de Louis XIV ?', 'Vers 1669', ['1714', 'Vers 1550', '1789']),
   q('cafe', ABF('P17'), 'À quelle famille botanique appartient le caféier ?', 'Les rubiacées', ['Les ombellifères', 'Les iridacées', 'Les armoises']),
@@ -284,7 +282,7 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('cafe', ABF('P17'), 'Qu’est-ce qu’un Maragogype ?', 'Une variété d’arabica d’une taille double', ['Une cerise à un seul grain', 'Un grain ovale', 'Un robusta de Madagascar']),
   q('cafe', ABF('P17'), 'Qu’est-ce que le café « rioté » ?', 'Un café brésilien exposé à l’air marin, aux saveurs iodées', ['Un café indien exposé à la mousson', 'Un café lavé de Colombie', 'Un café de Jamaïque']),
   q('cafe', ABF('P17'), 'Près de quelle ville sont cultivés les meilleurs robustas de Madagascar ?', 'Tamatave', ['Antananarivo', 'Majunga', 'Tuléar']),
-  q('cafe', ABF('P17'), 'Quel pays la fiche présente-t-elle comme « sans doute le pays du café par excellence » ?', 'Le Kenya', ['Le Brésil', 'L’Éthiopie', 'La Colombie']),
+  q('cafe', ABF('P17'), 'Quel pays la fiche ABF présente-t-elle comme « sans doute le pays du café par excellence » ?', 'Le Kenya', ['Le Brésil', 'L’Éthiopie', 'La Colombie']),
   q('cafe', ABF('P17'), 'Quel grand cru de café vient de Jamaïque ?', 'Blue Mountain', ['Sidamo', 'Tarrazu', 'Jinotega']),
   q('cafe', ABF('P17'), 'De quel pays viennent les cafés Sidamo et Yrga-Cheffe ?', 'L’Éthiopie', ['Le Kenya', 'Le Yémen', 'Le Costa Rica']),
 
@@ -306,12 +304,12 @@ export const PLUS_PRODUITS: QuestionMaf[] = [
   q('sodas', ABF('P18'), 'Avec quels extraits distillés est élaboré le tonic Archibald ?', 'Gentiane et baies de genièvre', ['Quinine et orange amère', 'Gingembre et citron', 'Menthe et réglisse']),
   q('sodas', ABF('P18'), 'Où le tonic Archibald a-t-il été présenté pour la première fois ?', 'Au salon Omnivore de Paris, en mars 2017', ['À la Foire de Marseille', 'Au Salon de l’agriculture', 'À Londres']),
   q('sodas', ABF('P18'), 'Où Jacob Schweppe fait-il construire la première usine de sodas au monde ?', 'À Londres', ['À Genève', 'À Paris', 'À Atlanta']),
-  q('sodas', ABF('P18'), 'Quelle est la composition d’une limonade selon la fiche ?', 'Jus de citron, eau et sucre', ['Eau, sucre et cola', 'Orange amère et quinquina', 'Citron vert et gaz']),
+  q('sodas', ABF('P18'), 'Quelle est la composition d’une limonade selon la fiche ABF ?', 'Jus de citron, eau et sucre', ['Eau, sucre et cola', 'Orange amère et quinquina', 'Citron vert et gaz']),
   q('sodas', ABF('P18'), 'Sur quoi sont élaborés les sodas tonic ?', 'Des essences d’oranges amères et des extraits végétaux comme le quinquina', ['Du jus de citron et du sucre', 'De la caféine et de la taurine', 'Du cola']),
   q('sodas', ABF('P18'), 'À quoi correspond l’additif E150D ?', 'Un caramel colorant', ['L’aspartame', 'L’acide phosphorique', 'La quinine']),
 ];
 
-export const PLUS_HISTOIRE: QuestionMaf[] = [
+export const PLUS_HISTOIRE: QuestionBanque[] = [
   q('histoire', H, 'Que buvaient les Anciens, bien avant le cocktail ?', 'Des mixtures de vin, miel, herbes, épices et aromates', ['Du punch au rhum', 'Du genever', 'De l’eau tonique']),
   q('histoire', H, 'Qui élabore des préparations médicinales à l’arrivée des eaux-de-vie et des liqueurs ?', 'Les moines et les apothicaires', ['Les marins', 'Les cabaretiers', 'Les soldats']),
   q('histoire', H, 'Quels sont les cinq ingrédients du punch ?', 'Alcool local (arak), sucre, eau, jus d’agrume, épices', ['Rhum, sucre, eau, citron, glace', 'Spiritueux, sucre, eau, bitters, glace', 'Gin, eau tonique, citron, sucre, glace']),
@@ -319,7 +317,6 @@ export const PLUS_HISTOIRE: QuestionMaf[] = [
   q('histoire', H, 'Qu’apportent les épopées coloniales au gin ?', 'Des botaniques et des épices qui l’aromatisent', ['La quinine', 'Le rhum', 'La glace']),
   q('histoire', H, 'Vers quelle date l’amiral Vernon impose-t-il le grog ?', 'Vers 1740', ['Vers 1632', 'En 1688', 'En 1806']),
   q('histoire', H, 'Pourquoi l’eau tonique allonge-t-elle parfaitement le gin ?', 'Grâce à son amertume', ['Grâce à son sucre', 'Grâce à ses bulles', 'Grâce à son acidité']),
-  q('histoire', H, 'Combien de théories sur l’origine du mot « cocktail » faut-il connaître selon le dossier ?', 'Cinq', ['Deux', 'Trois', 'Dix']),
   q('histoire', H, 'Dans quel pays se situe la théorie du cheval à queue de coq ?', 'En Angleterre', ['En France', 'Au Mexique', 'Aux États-Unis']),
   q('histoire', H, 'Que permettait la queue relevée du cheval de trait ?', 'Le démarquer des pur-sang et faciliter l’attelage', ['Le faire courir plus vite', 'Le reconnaître dans les courses', 'Le protéger des mouches']),
   q('histoire', H, 'Comment s’appelaient les boissons mélangées servies à La Nouvelle-Orléans, selon la théorie du coquetier ?', '« Coquetel »', ['« Cock tail »', '« Bittered sling »', '« Coctel »']),
@@ -348,23 +345,23 @@ export const PLUS_HISTOIRE: QuestionMaf[] = [
   q('histoire', H, 'Combien d’éditions successives connaissent les ouvrages de Harry Johnson et de William Boothby ?', 'Trois', ['Une', 'Deux', 'Dix']),
   q('histoire', H, 'Dans quel hôtel Ada Coleman était-elle chef barmaid ?', 'Le Savoy, à Londres', ['Le Ritz', 'Le Raffles', 'Le Plaza']),
   q('histoire', H, 'Le Hanky Panky est une variante de quel cocktail ?', 'Le Dry Martini', ['Le Manhattan', 'Le Negroni', 'Le Sour']),
-  q('histoire', H, 'Quels cocktails le dossier attribue-t-il à Don the Beachcomber ?', 'Maï Taï, Zombie, Scorpion', ['Hanky Panky, White Lady', 'Tom & Jerry, Blue Blazer', 'Side Car, Red Lion']),
+  q('histoire', H, 'Quels cocktails attribue-t-on souvent à Don the Beachcomber ?', 'Maï Taï, Zombie, Scorpion', ['Hanky Panky, White Lady', 'Tom & Jerry, Blue Blazer', 'Side Car, Red Lion']),
   q('histoire', H, 'Quelle est la nationalité de Harry McElhone ?', 'Anglaise', ['Américaine', 'Française', 'Autrichienne']),
   q('histoire', H, 'Que fait Harry McElhone pendant la Prohibition ?', 'Il rachète le New York Bar, futur Harry’s Bar', ['Il part au Savoy', 'Il dirige le bar du Ritz', 'Il ouvre la Florida']),
   q('histoire', H, 'Quel était l’objectif de la Prohibition ?', 'Endiguer les problèmes sanitaires et criminels liés à l’excès d’alcool', ['Augmenter les taxes', 'Protéger les vignerons', 'Favoriser l’exportation']),
   q('histoire', H, 'Qu’interdit la Prohibition ?', 'La production, la vente et le transport d’alcool', ['Seulement la vente', 'Seulement la consommation', 'Seulement les spiritueux']),
-  q('histoire', H, 'Qu’a surtout provoqué la Prohibition selon le dossier ?', 'L’exportation du cocktail dans le monde entier', ['La disparition du cocktail', 'L’invention du flair', 'La naissance du punch']),
+  q('histoire', H, 'Qu’a surtout provoqué la Prohibition ?', 'L’exportation du cocktail dans le monde entier', ['La disparition du cocktail', 'L’invention du flair', 'La naissance du punch']),
   q('histoire', H, 'Quelle est la nationalité de Harry Craddock ?', 'Américaine', ['Anglaise', 'Autrichienne', 'Française']),
   q('histoire', H, 'Après la Prohibition, qu’est-ce qui devient chic ?', 'Avoir un bar chez soi', ['Boire dans les speakeasies', 'Boire du vin de messe', 'Ne plus boire d’alcool']),
   q('histoire', H, 'Quand ont lieu les cocktail parties ?', 'Entre amis, avant le dîner', ['Après minuit', 'Au petit-déjeuner', 'Le dimanche midi']),
   q('histoire', H, 'Quelle est l’origine de Constantino Ribalaigua ?', 'Catalane', ['Cubaine', 'Américaine', 'Italienne']),
   q('histoire', H, 'Quel Daiquiri sert-on à la Florida avant le mixeur ?', 'Le Daiquiri frappé, sur glace pilée', ['Le Daiquiri au shaker sans glace', 'Le Frozen Daiquiri', 'Le Hemingway Special']),
   q('histoire', H, 'De qui le Daiquiri était-il le péché mignon ?', 'Ernest Hemingway', ['Harry Craddock', 'Jerry Thomas', 'Frank Meier']),
-  q('histoire', H, 'Quels cocktails naissent avec l’arrivée de la vodka et de la tequila, selon le dossier ?', 'Moscow Mule, White Russian, Sex on the Beach, Tequila Sunrise', ['Side Car, White Lady, Red Lion', 'Maï Taï, Zombie, Scorpion', 'Tom & Jerry, Blue Blazer']),
+  q('histoire', H, 'Quels cocktails naissent avec l’arrivée de la vodka et de la tequila ?', 'Moscow Mule, White Russian, Sex on the Beach, Tequila Sunrise', ['Side Car, White Lady, Red Lion', 'Maï Taï, Zombie, Scorpion', 'Tom & Jerry, Blue Blazer']),
   q('histoire', H, 'Que veulent les clients des années 40–60 ?', 'Des cocktails alcoolisés mais pas trop, pour en goûter plusieurs', ['Des cocktails très forts', 'Des cocktails sans alcool', 'Un seul grand cocktail par soirée']),
   q('histoire', H, 'Que respectent les cocktails signatures des années 80 ?', 'La cohérence des saveurs', ['Les recettes d’origine à la lettre', 'Les quatre ingrédients de 1806', 'Le service straight up']),
   q('histoire', H, 'Que trouve-t-on dans les laboratoires des bars précurseurs ?', 'Recherche, développement, production et stockage', ['Une cave à vins', 'Un alambic à colonne', 'Une machine à glace de Carré']),
-  q('histoire', H, 'Que fabrique-t-on dans un laboratoire de bar, selon le dossier ?', 'Infusions, macérations, réductions, bitters, sirops, shrubs, fat wash, oléo saccharum', ['Uniquement des sirops', 'Des eaux-de-vie', 'Du vin et de la bière']),
+  q('histoire', H, 'Que fabrique-t-on dans un laboratoire de bar ?', 'Infusions, macérations, réductions, bitters, sirops, shrubs, fat wash, oléo saccharum', ['Uniquement des sirops', 'Des eaux-de-vie', 'Du vin et de la bière']),
   q('histoire', H, 'Comment le barman travaille-t-il à l’ère de la mixologie ?', 'En artisan : fabriquer ses ingrédients est au cœur du métier', ['En recopiant les recettes de 1862', 'Uniquement avec des produits industriels', 'En showman avant tout']),
   q('histoire', H, 'Que signifie « frappé » ?', 'Servi sur glace pilée', ['Servi sans glace', 'Passé au mixeur', 'Servi chaud']),
   q('histoire', H, 'Qu’est-ce que le Genever ?', 'L’ancêtre hollandais du gin', ['Un rhum des Antilles', 'Un vin aromatisé', 'Un amer']),
@@ -373,7 +370,7 @@ export const PLUS_HISTOIRE: QuestionMaf[] = [
 ];
 
 // ───────────── Socle (Socle des cocktails de référence, édition 2025) ─────────────
-export const BANQUE_SOCLE: QuestionMaf[] = [
+export const BANQUE_SOCLE: QuestionBanque[] = [
   // Bonnes pratiques, catégories, types
   q('socle', SOCLE, 'Combien d’ingrédients au maximum le socle recommande-t-il pour une création ?', '6', ['4', '8', '10']),
   q('socle', SOCLE, 'Que signifient les « 3 S » de l’équilibre d’une création ?', 'Sweet, sour, strong', ['Shake, stir, strain', 'Sugar, spirit, soda', 'Sec, sucré, salé']),

@@ -1,13 +1,11 @@
-// Questions ajoutées pour les produits les moins couverts (pisco, vodka, gin, vermouth, armagnac, calvados).
-// Même règle que data/quizMaf : uniquement des faits des fiches ABF du dossier « Culture produits », sans les
-// points signalés comme douteux (statut du Vermouth de Chambéry, XO d'armagnac, Sweet Gin, Mendeleïev,
-// pays producteurs du pisco).
+// Questions supplémentaires sur le pisco, la vodka, le gin, le vermouth, l'armagnac et le calvados (fiches ABF).
+// Mêmes exclusions que data/banqueQuiz, plus le Sweet Gin et les pays producteurs du pisco.
 
-import type { QuestionMaf } from './quizMaf';
+import type { QuestionBanque } from './banqueQuiz';
 
-const q = (sujet: string, p: string, enonce: string, bonne: string, faux: string[], explication?: string): QuestionMaf => ({
+const q = (sujet: string, p: string, enonce: string, bonne: string, faux: string[], explication?: string): QuestionBanque => ({
   sujet,
-  source: `Fiche ABF ${p}`,
+  source: 'Fiche ABF',
   enonce,
   bonne,
   faux,
@@ -21,7 +19,7 @@ const SECONDAIRES_ARMAGNAC = ['Blanc Dame', 'Graisse', 'Jurançon blanc', 'Mauza
 const DEPTS_CALVADOS = ['Calvados', 'Eure', 'Manche', 'Mayenne', 'Oise', 'Orne', 'Sarthe', 'Seine-Maritime'];
 const PAS_CALVADOS = ['Finistère', 'Somme', 'Ille-et-Vilaine', 'Loiret', 'Pas-de-Calais', 'Aisne'];
 
-export const PLUS_CIBLE: QuestionMaf[] = [
+export const PLUS_CIBLE: QuestionBanque[] = [
   // ───────────── Pisco (P16) ─────────────
   q('pisco', 'P16', 'Comment se fait l’égrappage du pisco ?', 'Entièrement à la main', ['À la machine', 'Au peigne mécanique', 'Par secouage des pieds de vigne', 'Il n’y a pas d’égrappage']),
   q('pisco', 'P16', 'Comment se font foulage et pressurage pour les productions les plus artisanales ?', 'En écrasant les raisins avec les pieds', ['Au pressoir pneumatique', 'À la meule de pierre', 'À la tahona', 'Au bâton']),
@@ -51,11 +49,11 @@ export const PLUS_CIBLE: QuestionMaf[] = [
   // ───────────── Vodka (P14) ─────────────
   q('vodka', 'P14', 'Pourquoi cuit-on les grains sous pression au début de l’élaboration de la vodka ?', 'Pour extraire le sucre fermentescible de l’amidon', ['Pour les stériliser', 'Pour les colorer', 'Pour arrêter la germination', 'Pour éliminer les impuretés']),
   q('vodka', 'P14', 'Pourquoi certaines maisons de vodka préfèrent-elles l’alambic traditionnel à repasse ?', 'Il engendre plus d’arômes', ['Il est plus rapide', 'Il donne un alcool plus fort', 'Il est imposé par la loi', 'Il évite la purification']),
-  q('vodka', 'P14', 'Quel est, selon la fiche, le critère majeur de distinction entre les marques de vodka ?', 'La purification', ['La distillation', 'Le vieillissement', 'La matière première', 'La bouteille']),
+  q('vodka', 'P14', 'Quel est, selon la fiche ABF, le critère majeur de distinction entre les marques de vodka ?', 'La purification', ['La distillation', 'Le vieillissement', 'La matière première', 'La bouteille']),
   q('vodka', 'P14', 'Sur quoi comptent les marques qui refusent toute purification ?', 'Leur méthode unique de distillation', ['Une eau de source exceptionnelle', 'Un long vieillissement', 'L’ajout d’arômes', 'Une double fermentation']),
   q('vodka', 'P14', 'Lequel de ces matériaux N’EST PAS cité pour filtrer la vodka ?', 'La laine', FILTRES_VODKA),
   q('vodka', 'P14', 'Lequel de ces matériaux certaines grandes marques utilisent-elles pour filtrer leur vodka ?', 'Des billes en argent', ['Du liège', 'Des copeaux de chêne', 'De la paille', 'Du papier']),
-  q('vodka', 'P14', 'Quel matériau de filtration de la vodka la fiche cite-t-elle ?', 'La roche volcanique', ['Le bois de cèdre', 'Le coton', 'L’ardoise', 'La toile de jute']),
+  q('vodka', 'P14', 'Quel matériau de filtration de la vodka la fiche ABF cite-t-elle ?', 'La roche volcanique', ['Le bois de cèdre', 'Le coton', 'L’ardoise', 'La toile de jute']),
   q('vodka', 'P14', 'Quel chimiste propose en 1789 le charbon de bois pour nettoyer la vodka ?', 'Tiviy Lovits', ['Le moine Isidor', 'Ivan IV', 'Alexandre III', 'Jacob Schweppe']),
   q('vodka', 'P14', 'Dans quelle ville le tsar Ivan IV ouvre-t-il la première taverne ?', 'Moscou', ['Varsovie', 'Saint-Pétersbourg', 'Sandomierz', 'Kiev']),
   q('vodka', 'P14', 'Où le moine Isidor a-t-il vu pratiquer la distillation ?', 'En Italie', ['En Pologne', 'En Hollande', 'En France', 'À Byzance']),
@@ -65,35 +63,35 @@ export const PLUS_CIBLE: QuestionMaf[] = [
   q('vodka', 'P14', 'Quels animaux vivent encore en liberté dans le parc de Bialowieza ?', 'Les derniers bisons d’Europe', ['Des ours bruns', 'Des loups', 'Des élans', 'Des chevaux sauvages']),
   q('vodka', 'P14', 'Que signifie « Starka » en russe ?', 'Vieillie', ['Étoile', 'Forte', 'Brune', 'Ancienne recette']),
   q('vodka', 'P14', 'Avec quel vin la Starka est-elle aromatisée ?', 'Le porto', ['Le xérès', 'Le madère', 'Le vermouth', 'Le champagne']),
-  q('vodka', 'P14', 'Lequel de ces produits la fiche cite-t-elle comme matière première possible de la vodka ?', 'Le lait', ['Le sel', 'L’argile', 'Le charbon de bois', 'L’eau de mer']),
-  q('vodka', 'P14', 'Quels sont les deux types de vodka selon la fiche ?', 'Naturelle et aromatisée', ['Blanche et vieillie', 'Polonaise et russe', 'De grain et de pomme de terre', 'Sèche et sucrée']),
+  q('vodka', 'P14', 'Lequel de ces produits la fiche ABF cite-t-elle comme matière première possible de la vodka ?', 'Le lait', ['Le sel', 'L’argile', 'Le charbon de bois', 'L’eau de mer']),
+  q('vodka', 'P14', 'Quels sont les deux types de vodka selon la fiche ABF ?', 'Naturelle et aromatisée', ['Blanche et vieillie', 'Polonaise et russe', 'De grain et de pomme de terre', 'Sèche et sucrée']),
   q('vodka', 'P14', 'Avec quoi aromatise-t-on une vodka aromatisée ?', 'Herbes, fruits, baies, épices…', ['Uniquement du genièvre', 'Uniquement du caramel', 'Du bois de chêne', 'Des agrumes uniquement']),
   q('vodka', 'P14', 'Quels peuples se disputent la paternité de la vodka ?', 'Les Russes et les Polonais', ['Les Russes et les Suédois', 'Les Polonais et les Finlandais', 'Les Russes et les Ukrainiens']),
   q('vodka', 'P14', 'Juste après quelle étape ajoute-t-on l’eau adoucie à la vodka ?', 'La purification', ['La fermentation', 'Le broyage', 'La mise en bouteille', 'Le vieillissement']),
 
   // ───────────── Gin (P12) ─────────────
-  q('gin', 'P12', 'Laquelle de ces matières premières la fiche cite-t-elle pour l’alcool neutre du gin ?', 'Le cidre', ['Le café', 'Le cacao', 'Le miel', 'L’agave']),
-  q('gin', 'P12', 'Quelle matière première peut servir à l’alcool neutre du gin, selon la fiche ?', 'La mélasse de canne à sucre', ['Le lait', 'Le riz gluant', 'Le sirop d’érable', 'La datte']),
+  q('gin', 'P12', 'Laquelle de ces matières premières la fiche ABF cite-t-elle pour l’alcool neutre du gin ?', 'Le cidre', ['Le café', 'Le cacao', 'Le miel', 'L’agave']),
+  q('gin', 'P12', 'Quelle matière première peut servir à l’alcool neutre du gin, selon la fiche ABF ?', 'La mélasse de canne à sucre', ['Le lait', 'Le riz gluant', 'Le sirop d’érable', 'La datte']),
   q('gin', 'P12', 'Dans quel type d’alambic obtient-on l’alcool neutre à 96 % du gin ?', 'Des alambics à colonnes', ['Des alambics à repasse', 'Des alambics à feu nu', 'Des alambics sous vide', 'Des pot stills']),
   q('gin', 'P12', 'La redistillation avec les aromates en alambic à colonne ou à repasse est une méthode…', 'Plus industrielle', ['Plus artisanale', 'Interdite en Europe', 'Réservée au Plymouth Gin', 'Réservée au gin simple']),
   q('gin', 'P12', 'La redistillation avec un panier d’aromates traversé par les vapeurs est une méthode…', 'Plus artisanale', ['Plus industrielle', 'Interdite en Europe', 'Réservée au compound gin', 'Sans distillation']),
   q('gin', 'P12', 'Que font certaines maisons de gin avec leurs végétaux ?', 'Elles les distillent séparément puis assemblent', ['Elles les font fermenter', 'Elles les font vieillir en fût', 'Elles les fument', 'Elles les ajoutent après embouteillage']),
   q('gin', 'P12', 'Quand la température d’ébullition est-elle atteinte en distillation sous vide ?', 'Quand la pression de vapeur du liquide excède la pression atmosphérique ambiante', ['À 100 °C exactement', 'Quand l’alcool atteint 96 %', 'Quand les aromates brûlent']),
-  q('gin', 'P12', 'Lequel de ces aromates la fiche cite-t-elle parmi les autres plantes du gin ?', 'La bergamote', ['Le houblon', 'La lavande', 'Le safran', 'Le thym']),
-  q('gin', 'P12', 'Quel aromate du gin la fiche mentionne-t-elle ?', 'Le concombre', ['La tomate', 'Le céleri', 'La carotte', 'Le poivron']),
-  q('gin', 'P12', 'Parmi ces épices, laquelle aromatise le gin selon la fiche ?', 'La cardamome', ['Le curcuma', 'Le cumin', 'Le paprika', 'La moutarde']),
+  q('gin', 'P12', 'Lequel de ces aromates la fiche ABF cite-t-elle parmi les autres plantes du gin ?', 'La bergamote', ['Le houblon', 'La lavande', 'Le safran', 'Le thym']),
+  q('gin', 'P12', 'Quel aromate du gin la fiche ABF mentionne-t-elle ?', 'Le concombre', ['La tomate', 'Le céleri', 'La carotte', 'Le poivron']),
+  q('gin', 'P12', 'Parmi ces épices, laquelle aromatise le gin selon la fiche ABF ?', 'La cardamome', ['Le curcuma', 'Le cumin', 'Le paprika', 'La moutarde']),
   q('gin', 'P12', 'Quel autre nom porte le Genever ?', 'Schiedam', ['Old Tom', 'Plymouth', 'Mahón', 'Sloe']),
   q('gin', 'P12', 'Où Guillaume III d’Orange était-il gouverneur avant de régner sur l’Angleterre ?', 'Aux Pays-Bas', ['En Écosse', 'En Irlande', 'En France', 'En Espagne']),
   q('gin', 'P12', 'Contre qui Guillaume III luttait-il en taxant le cognac ?', 'Les catholiques', ['Les Hollandais', 'Les distillateurs clandestins', 'Les protestants', 'Les Espagnols']),
   q('gin', 'P12', 'Qui achetait surtout le gin des gin shops de Londres ?', 'Les pauvres', ['Les marins', 'L’aristocratie', 'Les soldats', 'Les étudiants']),
   q('gin', 'P12', 'D’où provenait l’essence de térébenthine mise dans le gin ?', 'Du pin', ['Du genièvre', 'Du chêne', 'Du bouleau', 'Du cèdre']),
   q('gin', 'P12', 'À quoi conduisit le Gin Act de 1736 ?', 'À des émeutes et à des gins clandestins', ['À la fin de l’alcoolisme', 'À la création du London Dry Gin', 'À l’interdiction du genever', 'À la baisse des prix']),
-  q('gin', 'P12', 'Lequel de ces pays la fiche cite-t-elle parmi les producteurs de gin ?', 'Le Canada', ['Le Mexique', 'Le Pérou', 'Cuba', 'Le Japon']),
+  q('gin', 'P12', 'Lequel de ces pays la fiche ABF cite-t-elle parmi les producteurs de gin ?', 'Le Canada', ['Le Mexique', 'Le Pérou', 'Cuba', 'Le Japon']),
   q('gin', 'P12', 'Quel pays figure dans la liste des producteurs de gin ?', 'L’Espagne', ['Le Portugal', 'La Grèce', 'La Pologne', 'L’Inde']),
   q('gin', 'P12', 'Dans quels fûts était élevé le gin de Minorque ?', 'Des fûts de chêne blanc', ['Des fûts de xérès', 'Des fûts de bourbon', 'Des fûts de porto', 'Il ne passait pas en fût']),
   q('gin', 'P12', 'Que rappelle l’élevage en fût du gin de Minorque ?', 'La tradition des vignerons', ['La Royal Navy', 'Les gin palaces', 'Les moines', 'Les marins hollandais']),
   q('gin', 'P12', 'Qu’est-il interdit d’ajouter au gin de Minorque ?', 'Des additifs ou des extraits de plantes', ['Du genièvre', 'De l’eau', 'De l’eau-de-vie de raisin', 'Du sucre de canne uniquement']),
-  q('gin', 'P12', 'Comment la fiche décrit-elle le Plymouth Gin ?', 'Très aromatique et légèrement sucré', ['Sec et neutre', 'Vieilli en fût de xérès', 'Parfumé à la prunelle', 'Irlandais et fumé']),
+  q('gin', 'P12', 'Comment la fiche ABF décrit-elle le Plymouth Gin ?', 'Très aromatique et légèrement sucré', ['Sec et neutre', 'Vieilli en fût de xérès', 'Parfumé à la prunelle', 'Irlandais et fumé']),
 
   // ───────────── Vermouth (P4) ─────────────
   q('vermouth', 'P4', 'Comment sont le plus souvent les vins utilisés pour le vermouth ?', 'Aromatiquement neutres et peu alcoolisés', ['Très aromatiques et puissants', 'Vieillis en fût', 'Mutés à l’alcool', 'Effervescents']),
@@ -109,15 +107,15 @@ export const PLUS_CIBLE: QuestionMaf[] = [
   q('vermouth', 'P4', 'Autrefois, que désignait le « vermouth français » ?', 'Le vermouth blanc', ['Le vermouth rouge', 'Le vermouth rosé', 'Le Vermouth de Chambéry uniquement', 'Un vermouth aromatisé']),
   q('vermouth', 'P4', 'Pourquoi les appellations « vermouth italien » et « français » n’ont-elles plus vraiment lieu d’être ?', 'Les maisons fabriquent en général une gamme complète', ['Elles ont été interdites', 'L’Italie ne produit plus de blanc', 'La France ne produit plus de rouge', 'Elles ont été remplacées par des AOC']),
   q('vermouth', 'P4', 'Quels cépages utilise-t-on le plus souvent pour les vermouths italiens ?', 'Muscat, Trebbiano, Nebbiolo', ['Clairette, Colombard, Picquepoul', 'Ugni blanc, Folle blanche, Baco', 'Quebranta, Italia, Torontel', 'Chardonnay, Pinot noir, Meunier']),
-  q('vermouth', 'P4', 'Lequel de ces cépages la fiche cite-t-elle pour les vermouths français ?', 'Le Picquepoul', ['Le Nebbiolo', 'Le Trebbiano', 'La Quebranta', 'Le Pinot meunier']),
+  q('vermouth', 'P4', 'Lequel de ces cépages la fiche ABF cite-t-elle pour les vermouths français ?', 'Le Picquepoul', ['Le Nebbiolo', 'Le Trebbiano', 'La Quebranta', 'Le Pinot meunier']),
   q('vermouth', 'P4', 'Quel cépage du Gers entre dans les vermouths français ?', 'La Clairette', ['Le Nebbiolo', 'La Torontel', 'Le Baco A 22', 'Le Chardonnay']),
-  q('vermouth', 'P4', 'Laquelle de ces plantes la fiche cite-t-elle parmi les aromates du vermouth ?', 'La fève de Tonka', ['Le houblon', 'La lavande', 'Le piment', 'Le thym']),
-  q('vermouth', 'P4', 'Quel aromate du vermouth la fiche mentionne-t-elle ?', 'L’écorce de cascarille', ['L’écorce de bouleau', 'Le romarin', 'La sauge', 'Le basilic']),
+  q('vermouth', 'P4', 'Laquelle de ces plantes la fiche ABF cite-t-elle parmi les aromates du vermouth ?', 'La fève de Tonka', ['Le houblon', 'La lavande', 'Le piment', 'Le thym']),
+  q('vermouth', 'P4', 'Quel aromate du vermouth la fiche ABF mentionne-t-elle ?', 'L’écorce de cascarille', ['L’écorce de bouleau', 'Le romarin', 'La sauge', 'Le basilic']),
   q('vermouth', 'P4', 'Laquelle de ces plantes N’EST PAS citée parmi les aromates du vermouth ?', 'Le houblon', AROMATES_VERMOUTH),
   q('vermouth', 'P4', 'Que désigne « secco » ?', 'Le vermouth blanc sec, ou dry', ['Le vermouth blanc sweet', 'Le vermouth rouge amer', 'Le vermouth rosé', 'Un vermouth vieilli']),
   q('vermouth', 'P4', 'Que désigne « bianco » ?', 'Le vermouth blanc sweet', ['Le vermouth blanc sec', 'Le vermouth rosé', 'Le vermouth rouge', 'Un vermouth à la fraise']),
   q('vermouth', 'P4', 'Comment appelle-t-on les vermouths rouges plus amers ?', 'Les amari', ['Les bianco', 'Les secco', 'Les rosato', 'Les chinati']),
-  q('vermouth', 'P4', 'Quelles marques de vermouth la fiche cite-t-elle pour l’Italie ?', 'Carpano, Cinzano, Gancia, Martini', ['Noilly Prat, Dolin, Routin', 'Vya, Martini, Cinzano', 'Carpano, Dolin, Vya', 'Lillet, Byrrh, Suze']),
+  q('vermouth', 'P4', 'Quelles marques de vermouth la fiche ABF cite-t-elle pour l’Italie ?', 'Carpano, Cinzano, Gancia, Martini', ['Noilly Prat, Dolin, Routin', 'Vya, Martini, Cinzano', 'Carpano, Dolin, Vya', 'Lillet, Byrrh, Suze']),
   q('vermouth', 'P4', 'Dans quelle ville naît le premier vermouth, en 1786 ?', 'Turin', ['Chambéry', 'Marseillan', 'Milan', 'Gênes']),
 
   // ───────────── Armagnac (P9) ─────────────
@@ -133,8 +131,8 @@ export const PLUS_CIBLE: QuestionMaf[] = [
   q('armagnac', 'P9', 'Qui peut changer les eaux-de-vie de chai ou de fût selon la qualité souhaitée ?', 'Le maître de chai', ['Le distillateur', 'Le tonnelier', 'Le BNIA', 'Le vigneron']),
   q('armagnac', 'P9', 'Que perd l’armagnac pendant son vieillissement en fût ?', 'Sa force alcoolique et son volume', ['Sa couleur', 'Son sucre', 'Ses arômes', 'Son acidité']),
   q('armagnac', 'P9', 'Combien de temps les eaux-de-vie peuvent-elles rester en dames-jeannes ?', 'De nombreuses décennies, sans se modifier', ['Quelques mois', 'Trois ans au plus', 'Dix ans au plus', 'Jusqu’à la prochaine campagne']),
-  q('armagnac', 'P9', 'Selon la fiche, qui a introduit la vigne en Armagnac ?', 'Les Romains', ['Les Celtes', 'Les Arabes', 'Les Hollandais', 'Les moines']),
-  q('armagnac', 'P9', 'Quelle est, selon la fiche, la plus ancienne eau-de-vie de France ?', 'L’armagnac', ['Le cognac', 'Le calvados', 'La chartreuse', 'Le marc de Bourgogne']),
+  q('armagnac', 'P9', 'Selon la fiche ABF, qui a introduit la vigne en Armagnac ?', 'Les Romains', ['Les Celtes', 'Les Arabes', 'Les Hollandais', 'Les moines']),
+  q('armagnac', 'P9', 'Quelle est, selon la fiche ABF, la plus ancienne eau-de-vie de France ?', 'L’armagnac', ['Le cognac', 'Le calvados', 'La chartreuse', 'Le marc de Bourgogne']),
   q('armagnac', 'P9', 'Combien de vertus Vital Dufour attribue-t-il à l’« aygue ardente » ?', '40', ['7', '12', '100', '3']),
   q('armagnac', 'P9', 'Comment s’intitule le livre de Vital Dufour ?', '« Pour garder la Santé et rester en bonne forme »', ['« Aygue Ardente »', '« Les 40 vertus »', '« Le Livre de l’Armagnac »']),
   q('armagnac', 'P9', 'En quelle langue Vital Dufour écrit-il ?', 'En latin', ['En occitan', 'En français', 'En gascon', 'En grec']),
@@ -145,7 +143,7 @@ export const PLUS_CIBLE: QuestionMaf[] = [
   q('armagnac', 'P9', 'Qu’est-ce qui atténue les influences océaniques dans l’ouest du Haut-Armagnac ?', 'La forêt des Landes', ['Les Pyrénées', 'La Garonne', 'Le Massif central', 'L’Adour']),
   q('armagnac', 'P9', 'Quel est le degré de consommation minimum de l’armagnac ?', '40 % vol.', ['37,5 % vol.', '45 % vol.', '42 % vol.', '35 % vol.']),
   q('armagnac', 'P9', 'Comment est embouteillé un armagnac « brut de fût » ?', 'Sans réduction du degré alcoolique', ['À 40 % exactement', 'Après filtration au charbon', 'Avec ajout de petites eaux', 'Après un an en dames-jeannes']),
-  q('armagnac', 'P9', 'Comment la fiche décrit-elle la Blanche d’Armagnac ?', 'Incolore, fraîche et fruitée', ['Ambrée et boisée', 'Sucrée et épicée', 'Puissante et corsée', 'Dorée et vanillée']),
+  q('armagnac', 'P9', 'Comment la fiche ABF décrit-elle la Blanche d’Armagnac ?', 'Incolore, fraîche et fruitée', ['Ambrée et boisée', 'Sucrée et épicée', 'Puissante et corsée', 'Dorée et vanillée']),
   q('armagnac', 'P9', 'Pourquoi la Blanche d’Armagnac est-elle maturée en récipient inerte ?', 'Pour ne pas prendre de couleur', ['Pour gagner en degré', 'Pour perdre son acidité', 'Pour éviter la part des anges', 'Pour se sucrer']),
   q('armagnac', 'P9', 'Le système de comptes d’âge de l’armagnac est le même que celui de quelle eau-de-vie ?', 'Le cognac', ['Le calvados', 'Le rhum agricole', 'La tequila', 'Le pisco']),
 

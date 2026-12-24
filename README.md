@@ -23,21 +23,15 @@ Construit avec Expo / React Native (version web).
     agrumes, sucres, café, herbes et épices, œuf, sans alcool) avec frise, élaboration, arômes, dégustation,
     régions, lecture d'étiquette, conservation, idées reçues et classiques associés ; neuf articles.
   - *Culture bar* : frise du cocktail, grandes époques, figures, bars mythiques, livres, brigade, service.
-  - *Partenaires MAF 2027* : les 22 sociétés de l'annexe 1 du concours (histoire, dates clés, marques),
-    d'après leurs sites, Wikipédia et la presse professionnelle (`src/data/partenaires.ts`).
+  - *Maisons et marques* : 22 sociétés du bar (histoire, dates clés, marques), d'après leurs sites, Wikipédia et la
+    presse professionnelle (`src/data/societes.ts`).
   - *Matériel de bar* : 21 outils et 20 verres illustrés, usage et conseils.
   - *Guide du socle* : bonnes pratiques, familles, méthodes, calcul du TAV, lexique.
-- **Quiz MAF Barman 2027** : quiz séparé limité au programme — les 36 cocktails du socle (une vingtaine de
-  générateurs : recette, doses, ingrédient intrus, verre, glace, garniture, historique, TAV…) plus 109 questions
-  sur le reste du socle, 1 104 questions sur les fiches produits ABF et 155 sur l'histoire du cocktail
-  (`src/data/quizMaf.ts`, `src/data/quizMafPlus.ts`, et `src/lib/quizGenere.ts` qui tire étapes, tableaux,
-  définitions et dates des fiches ABF et de la frise). Les leurres changent à chaque partie, certaines
-  questions passent en vrai ou faux, des questions de chronologie sont tirées au hasard ; chaque correction
-  cite sa source. Un thème à part, « Marques partenaires » (243 questions, `src/lib/quizPartenaires.ts`),
-  interroge sur les sociétés partenaires ; il n'entre pas dans « Tout le programme ».
-- **Outils** : quiz général (socle, IBA, produits, matériel, culture bar, histoire, lexique ; 10 à 50 questions),
-  qui reprend aussi les banques du quiz MAF, mercuriale
-  personnelle, calculateur de coût d'une dose et convertisseur de volumes.
+- **Quiz** : un seul quiz, huit thèmes (socle, classiques IBA, produits, matériel, culture bar, histoire, lexique,
+  marques) ou tout mélangé, de 10 à 50 questions. Il combine des générateurs (`src/lib/quiz.ts`, `quizGenere.ts`,
+  `quizMarques.ts`) et une banque rédigée (`src/data/banqueQuiz*.ts`). Les réponses proposées changent à chaque partie
+  et chaque correction cite sa source.
+- **Outils** : mercuriale personnelle, calculateur de coût d'une dose et convertisseur de volumes.
 - **Effets visuels** : écran d'ouverture animé, grande scène d'en-tête sur chaque fiche (verre qui se
   remplit, vague, bulles, garniture, parallaxe), tutoriel animé de chaque méthode, schémas d'alambics
   animés, dégradés, barre d'onglets en verre dépoli, compteurs animés, retour haptique.
@@ -46,7 +40,7 @@ Construit avec Expo / React Native (version web).
   des produits, de Wikimedia Commons sous licences libres (`assets/photos`, crédits dans `src/data/photos.ts` et sur
   l'écran « Sources et crédits »).
 - **Fiches ABF** : au niveau Complet, 14 produits reprennent les fiches du classeur « Liste des produits » de
-  l'Association des Barmen de France (2020), d'après le dossier MAF Barman 2027 (`src/data/abf.json`), avec les
+  l'Association des Barmen de France (2020) (`src/data/abf.json`), avec les
   points à vérifier ou mis à jour depuis 2020.
 - **Cartes des maisons** : pour 21 produits, une carte dessinée (contours Natural Earth, domaine public,
   `src/data/monde.json`) situe plus de 200 distilleries, chais et brasseries avec leur histoire

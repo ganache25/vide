@@ -20,19 +20,11 @@ const SOURCES: { nom: string; usage: string; url?: string }[] = [
   },
   {
     nom: 'Association des Barmen de France (ABF)',
-    usage: 'Classeur « Liste des produits » (2020), d’après le dossier « Culture produits » MAF Barman 2027 : fiches ABF du niveau Complet et questions du quiz MAF.',
-  },
-  {
-    nom: 'Dossier de révision « Histoire du cocktail »',
-    usage: 'Questions d’histoire du quiz MAF.',
-  },
-  {
-    nom: 'Sujet du concours MAF Employé Barman 2027, annexe 1',
-    usage: 'Liste des sociétés et marques partenaires.',
+    usage: 'Classeur « Liste des produits » (2020) : fiches ABF des pages produits, au niveau Complet, et questions du quiz.',
   },
   {
     nom: 'Sites des entreprises, Wikipédia et presse professionnelle',
-    usage: 'Histoire et marques des partenaires, informations relevées en décembre 2026.',
+    usage: 'Page « Maisons et marques » et questions du quiz, informations relevées en décembre 2026.',
   },
   {
     nom: 'Natural Earth',
@@ -68,7 +60,7 @@ export default function Credits() {
         })}
         <P muted>
           Les autres textes (culture produits, culture bar, matériel, cartes des maisons) ont été rédigés pour Knowtail.
-          Ils peuvent contenir des erreurs : pour un examen ou un concours, les documents officiels font foi.
+          Les questions d’histoire s’appuient sur une synthèse documentaire. Ces contenus peuvent contenir des erreurs : pour un examen ou un concours, les documents officiels font foi.
         </P>
       </Card>
 

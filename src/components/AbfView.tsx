@@ -1,5 +1,5 @@
 // Fiche de l'ABF (classeur « Liste des produits », 2020) rattachée à un produit, transcrite depuis le
-// dossier fourni par l'utilisateur : sections dépliantes, étapes numérotées, listes et tableaux.
+// classeur : sections dépliantes, étapes numérotées, listes et tableaux.
 
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
@@ -13,7 +13,7 @@ type Bloc =
   | { t: 'puce'; texte: string }
   | { t: 'etape'; n: number; texte: string; sous: string[] }
   | { t: 'table'; entete: string[]; lignes: string[][] };
-type Fiche = { pages: string[]; sections: { titre: string; blocs: Bloc[] }[]; aVerifier?: string[] };
+type Fiche = { sections: { titre: string; blocs: Bloc[] }[]; aVerifier?: string[] };
 
 const FICHES = abf as unknown as Record<string, Fiche>;
 
@@ -92,10 +92,10 @@ export function AbfView({ id }: { id: string }) {
   if (!f) return null;
   return (
     <Card>
-      <Titre droite={<Tag>{f.pages.join(' · ')}</Tag>}>Fiche ABF</Titre>
+      <Titre>Fiche ABF</Titre>
       <P muted>
-        Association des Barmen de France, classeur « Liste des produits » (mise à jour 2020), d’après le dossier
-        MAF Barman 2027. Contenu repris tel quel, coquilles corrigées.
+        Association des Barmen de France, classeur « Liste des produits » (mise à jour 2020).
+        Contenu repris tel quel, coquilles corrigées.
       </P>
       <View style={{ gap: S.sm }}>
         {f.sections.map((sec, k) => (

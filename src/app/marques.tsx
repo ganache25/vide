@@ -4,7 +4,7 @@ import { LayoutAnimation, Pressable, StyleSheet, Text, View } from 'react-native
 
 import { Bouteille } from '../components/Illustrations';
 import { Apparition, Card, Chips, GrandTitre, P, Page, Tag, Titre } from '../components/ui';
-import { PARTENAIRES, type Partenaire } from '../data/partenaires';
+import { SOCIETES, type Societe } from '../data/societes';
 import { C, F, S } from '../theme';
 
 type Famille = 'tous' | 'spiritueux' | 'liqueurs' | 'softs' | 'equipement';
@@ -51,7 +51,7 @@ const initiales = (nom: string) =>
     .slice(0, 2)
     .join('');
 
-function FichePartenaire({ p }: { p: Partenaire }) {
+function FicheSociete({ p }: { p: Societe }) {
   const [ouvert, setOuvert] = useState(false);
   const basculer = () => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -120,15 +120,15 @@ function FichePartenaire({ p }: { p: Partenaire }) {
   );
 }
 
-export default function Partenaires() {
+export default function Marques() {
   const [famille, setFamille] = useState<Famille>('tous');
-  const liste = PARTENAIRES.filter((p) => famille === 'tous' || FAMILLE[p.id] === famille);
-  const nbMarques = PARTENAIRES.reduce((n, p) => n + p.marques.length, 0);
+  const liste = SOCIETES.filter((p) => famille === 'tous' || FAMILLE[p.id] === famille);
+  const nbMarques = SOCIETES.reduce((n, p) => n + p.marques.length, 0);
   return (
     <Page>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
         <View style={{ flex: 1 }}>
-          <GrandTitre sousTitre={`${PARTENAIRES.length} sociétés · ${nbMarques} marques et gammes`}>Partenaires MAF 2027</GrandTitre>
+          <GrandTitre sousTitre={`${SOCIETES.length} sociétés · ${nbMarques} marques et gammes`}>Maisons et marques</GrandTitre>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2 }}>
           <Bouteille couleur="#8E2F2A" taille={30} />
@@ -136,27 +136,16 @@ export default function Partenaires() {
         </View>
       </View>
 
-      <Card>
-        <Titre>Annexe 1 du concours</Titre>
-        <P>
-          Sociétés et marques partenaires du concours « Un des Meilleurs Apprentis de France », Employé Barman (code
-          334-11), session 2027. Chaque centre d’épreuve reçoit une dotation de leurs produits.
-        </P>
-        <P>
-          La liste peut évoluer jusqu’aux épreuves. La liste détaillée des produits sera envoyée à chaque candidat avant
-          le 6 février 2027 : c’est elle qui fait foi.
-        </P>
-        <Text style={s.lieu}>
-          Histoires et marques : sites des entreprises, Wikipédia et presse professionnelle (décembre 2026). Ces
-          informations ne viennent pas des dossiers de révision.
-        </Text>
-      </Card>
+      <P muted>
+        Les maisons que l’on croise derrière un bar : histoire, dates clés et gammes. Informations relevées en décembre 2026
+        sur les sites des entreprises, Wikipédia et dans la presse professionnelle.
+      </P>
 
       <Chips options={FAMILLES} valeur={famille} onChange={setFamille} defilant />
 
       <View style={{ gap: S.md }}>
         {liste.map((p) => (
-          <FichePartenaire key={p.id} p={p} />
+          <FicheSociete key={p.id} p={p} />
         ))}
       </View>
     </Page>

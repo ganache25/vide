@@ -5,23 +5,14 @@ import { Animated, StyleSheet, Text, View } from 'react-native';
 
 import { Anneau, Bulles, Confettis, Degrade } from '../../components/fx';
 import { Apparition, Bouton, Card, Chips, Hero, Ligne, Liste, P, Page, Tag, Titre, Touche } from '../../components/ui';
-import { THEMES, genererQuiz, type Question } from '../../lib/quiz';
+import { THEMES, genererQuiz, type Question, type Theme } from '../../lib/quiz';
 import { C, DEGRADE_SCENE, F, R, S } from '../../theme';
 
-type Props = {
-  themes: { v: string; l: string }[];
-  generer: (theme: string, nombre: number) => Question[];
-  surtitre: string;
-  titre: string;
-  texte: string;
-  /** Nombres de questions proposés. */
-  nombres?: string[];
-  mention?: string;
-};
+const NOMBRES = ['10', '20', '30', '50'];
 
-export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = ['5', '10', '20', '30'], mention }: Props) {
+export default function Quiz() {
   const router = useRouter();
-  const [theme, setTheme] = useState(themes[0].v);
+  const [theme, setTheme] = useState<Theme>('tout');
   const [nombre, setNombre] = useState('10');
   const [questions, setQuestions] = useState<Question[] | null>(null);
   const [index, setIndex] = useState(0);
@@ -42,7 +33,7 @@ export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = [
   }, [index, choisie, total, progression]);
 
   const lancer = () => {
-    setQuestions(generer(theme, Number(nombre)));
+    setQuestions(genererQuiz(theme, Number(nombre)));
     setIndex(0);
     setReponses([]);
   };
@@ -50,19 +41,26 @@ export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = [
   if (!questions) {
     return (
       <Page key="accueil">
-        <Hero surtitre={surtitre} titre={titre} texte={texte} />
+        <Hero
+          surtitre="Quiz"
+          titre="Testez vos connaissances"
+          texte="Cocktails, produits, matériel, histoire, lexique et marques : choisissez un thème ou mélangez tout. Les questions et les réponses proposées changent à chaque partie."
+        />
         <Card>
           <Titre>Thème</Titre>
-          <Chips<string> valeur={theme} onChange={setTheme} options={themes} />
+          <Chips<Theme> valeur={theme} onChange={setTheme} options={THEMES} />
           <Titre>Nombre de questions</Titre>
           <Chips<string>
             valeur={nombre}
             onChange={setNombre}
-            options={nombres.map((v) => ({ v, l: v }))}
+            options={NOMBRES.map((v) => ({ v, l: v }))}
           />
         </Card>
         <Bouton label="Commencer" icone="play" onPress={lancer} />
-        {mention ? <P muted>{mention}</P> : null}
+        <P muted>
+          Questions tirées du Socle des cocktails de référence, de l’IBA, des fiches de l’Association des Barmen de France
+          et des pages de Knowtail. Le détail est dans « Sources et crédits ».
+        </P>
       </Page>
     );
   }
@@ -132,7 +130,7 @@ export function QuizEcran({ themes, generer, surtitre, titre, texte, nombres = [
           <Text style={s.compteur}>
             Question {index + 1} sur {total}
           </Text>
-          <Tag>{themes.find((t) => t.v === q!.theme)?.l ?? q!.theme}</Tag>
+          <Tag>{THEMES.find((t) => t.v === q!.theme)?.l}</Tag>
         </View>
         <View style={s.barre}>
           <Animated.View
@@ -221,16 +219,3 @@ const s = StyleSheet.create({
   },
   choixTxt: { color: C.text, fontSize: 16, fontWeight: '500', flex: 1 },
 });
-
-export default function Quiz() {
-  return (
-    <QuizEcran
-      themes={THEMES}
-      generer={(t, n) => genererQuiz(t as Parameters<typeof genererQuiz>[0], n)}
-      surtitre="Révision"
-      titre="Composez votre quiz"
-      texte="Les questions sont tirées au hasard dans les contenus de Knowtail et dans les banques rédigées d’après le socle, les fiches ABF et le dossier d’histoire : aucune série ne se ressemble."
-      nombres={['10', '20', '30', '50']}
-    />
-  );
-}

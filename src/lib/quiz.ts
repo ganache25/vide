@@ -6,14 +6,15 @@ import { BARS, FIGURES, LIVRES } from '../data/cultureBar';
 import { FAMILLES, LEXIQUE } from '../data/guide';
 import { MAISONS } from '../data/maisons';
 import { OUTILS, VERRERIE_DETAIL } from '../data/materiel';
-import { BANQUE_HISTOIRE, BANQUE_PRODUITS, LIENS_SUJETS, NOMS_SUJETS, type QuestionMaf } from '../data/quizMaf';
-import { BANQUE_SOCLE, PLUS_HISTOIRE, PLUS_PRODUITS } from '../data/quizMafPlus';
-import { PLUS_CIBLE } from '../data/quizMafCible';
+import { BANQUE_HISTOIRE, BANQUE_PRODUITS, LIENS_SUJETS, NOMS_SUJETS, type QuestionBanque } from '../data/banqueQuiz';
+import { BANQUE_SOCLE, PLUS_HISTOIRE, PLUS_PRODUITS } from '../data/banqueQuizPlus';
+import { PLUS_CIBLE } from '../data/banqueQuizCible';
 import { categorieDe } from './calc';
 import { LIB_CATEGORIE, LIB_GLACE, LIB_METHODE, LIB_TYPE, VERRES, type Fiche } from '../data/types';
+import { QUESTIONS_MARQUES } from './quizMarques';
 import { GENERE_ABF, GENERE_FRISE, questionChronologie } from './quizGenere';
 
-export type Theme = 'tout' | 'socle' | 'iba' | 'produits' | 'materiel' | 'culture' | 'histoire' | 'lexique';
+export type Theme = 'tout' | 'socle' | 'iba' | 'produits' | 'materiel' | 'culture' | 'histoire' | 'lexique' | 'marques';
 
 export const THEMES: { v: Theme; l: string }[] = [
   { v: 'tout', l: 'Tout' },
@@ -24,11 +25,11 @@ export const THEMES: { v: Theme; l: string }[] = [
   { v: 'culture', l: 'Culture bar' },
   { v: 'histoire', l: 'Histoire' },
   { v: 'lexique', l: 'Lexique' },
+  { v: 'marques', l: 'Marques' },
 ];
 
 export type Question = {
-  /** Thème de la question (thèmes du quiz général, ou du quiz MAF). */
-  theme: string;
+  theme: Exclude<Theme, 'tout'>;
   enonce: string;
   choix: string[];
   bonne: string;
@@ -36,9 +37,9 @@ export type Question = {
   sujet: string;
   /** Sujet affiché au-dessus de la question (produit, cocktail) quand il ne trahit pas la réponse. */
   rubrique?: string;
-  /** Page de l'application où revoir la notion ; vide s'il n'y en a pas. */
+  /** Page où revoir la notion ; vide s'il n'y en a pas. */
   lien: string;
-  /** Source et explication affichées après la réponse (quiz MAF). */
+  /** Source et explication affichées après la réponse. */
   source?: string;
   explication?: string;
 };
@@ -245,7 +246,8 @@ export function questionSocle(liste: Fiche[] = COCKTAILS, theme: 'socle' | 'iba'
   for (const g of melanger(GEN_SOCLE)) {
     const q = g(c, liste);
     if (!q || q.choix.length < 2 || trahit(q)) continue;
-    const res = { ...q, theme, sujet: c.nom, lien: `/cocktail/${c.id}` };
+    const source = theme === 'socle' ? 'Socle des cocktails de référence' : 'IBA (iba-world.com)';
+    const res = { ...q, source, theme, sujet: c.nom, lien: `/cocktail/${c.id}` };
     // Le nom n'est affiché que pour les questions qui portent sur ce cocktail.
     return q.enonce.includes(c.nom) ? avecRubrique(res, c.nom) : res;
   }
@@ -517,7 +519,7 @@ for (const x of [...QUESTIONS_SOCLE, ...QUESTIONS_PRODUITS, ...QUESTIONS_HISTOIR
     POOLS.get(cle)!.add(r);
   }
 
-function leurres(x: QuestionMaf): string[] {
+function leurres(x: QuestionBanque): string[] {
   const f = forme(x.bonne);
   const extra = f ? [...(POOLS.get(`${x.sujet}|${f}`) ?? [])] : [];
   return [...new Set([...x.faux, ...extra])].filter((r) => r !== x.bonne);
@@ -526,7 +528,7 @@ function leurres(x: QuestionMaf): string[] {
 const VRAI = 'Vrai';
 const FAUX = 'Faux';
 
-export function depuisBanque(x: QuestionMaf, theme: string, vraiFaux = Math.random() < 0.15): Question {
+export function depuisBanque(x: QuestionBanque, theme: Question['theme'], vraiFaux = Math.random() < 0.15): Question {
   const nom = x.sujet === 'histoire' || x.sujet === 'socle' ? undefined : NOMS_SUJETS[x.sujet];
   // Sujet affiché, sauf s'il apparaît dans la bonne réponse et la trahirait.
   const rubrique = nom && (vraiFaux || !x.bonne.toLowerCase().includes(nom.toLowerCase())) ? nom : undefined;
@@ -562,7 +564,7 @@ export function depuisBanque(x: QuestionMaf, theme: string, vraiFaux = Math.rand
   };
 }
 
-const piocher = (banque: QuestionMaf[], theme: string) => depuisBanque(banque[hasard(banque.length)], theme);
+const piocher = (banque: QuestionBanque[], theme: Question['theme']) => depuisBanque(banque[hasard(banque.length)], theme);
 
 const PAR_THEME: Record<Exclude<Theme, 'tout'>, () => Question> = {
   // Moitié questions générées sur les 36 fiches, moitié banque (bonnes pratiques, familles, historiques…).
@@ -573,10 +575,11 @@ const PAR_THEME: Record<Exclude<Theme, 'tout'>, () => Question> = {
   culture: questionCulture,
   histoire: () => (Math.random() < 0.12 ? depuisBanque(questionChronologie(), 'histoire', false) : piocher(QUESTIONS_HISTOIRE, 'histoire')),
   lexique: questionLexique,
+  marques: () => piocher(QUESTIONS_MARQUES, 'marques'),
 };
 
 // En mode « Tout », le socle pèse double : c'est le cœur du référentiel.
-const MELANGE: Exclude<Theme, 'tout'>[] = ['socle', 'socle', 'iba', 'produits', 'produits', 'materiel', 'culture', 'histoire', 'lexique'];
+const MELANGE: Exclude<Theme, 'tout'>[] = ['socle', 'socle', 'iba', 'produits', 'produits', 'materiel', 'culture', 'histoire', 'lexique', 'marques'];
 
 export function genererQuiz(theme: Theme = 'tout', nombre = 10): Question[] {
   const questions: Question[] = [];

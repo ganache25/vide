@@ -7,7 +7,7 @@ import { Apparition, GrandTitre, Page, Touche } from '../../components/ui';
 import { ALCOOLS, ARTICLES } from '../../data/alcools';
 import { BARS, FIGURES, LIVRES } from '../../data/cultureBar';
 import { OUTILS, VERRERIE_DETAIL } from '../../data/materiel';
-import { PARTENAIRES } from '../../data/partenaires';
+import { SOCIETES } from '../../data/societes';
 import { C, F, OMBRE, R, S } from '../../theme';
 
 function Rubrique({
@@ -94,9 +94,9 @@ export default function Culture() {
       />
       <Rubrique
         delai={280}
-        titre="Partenaires MAF 2027"
-        texte="Les sociétés partenaires du concours : leur histoire, leurs maisons et leurs marques."
-        detail={`${PARTENAIRES.length} sociétés · ${PARTENAIRES.reduce((n, p) => n + p.marques.length, 0)} marques`}
+        titre="Maisons et marques"
+        texte="Les grandes sociétés du bar : leur histoire, leurs dates clés et leurs gammes."
+        detail={`${SOCIETES.length} sociétés · ${SOCIETES.reduce((n, p) => n + p.marques.length, 0)} marques`}
         visuel={
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 2 }}>
             <Bouteille couleur="#3E6B4A" taille={32} />
@@ -104,7 +104,7 @@ export default function Culture() {
             <Verre verre="Coupe" couleur="#E0607E" taille={50} />
           </View>
         }
-        onPress={() => router.push('/partenaires')}
+        onPress={() => router.push('/marques')}
       />
     </Page>
   );

@@ -1,8 +1,5 @@
 {
  "vermouth": {
-  "pages": [
-   "P4"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -141,7 +138,7 @@
      },
      {
       "t": "puce",
-      "texte": "En Italie : provenant essentiellement du Piémont au nord-ouest de l'Italie et des Pouilles (lecture incertaine dans le document d’origine), ils sont : le Muscat, le Trebbiano, Nebbiolo…"
+      "texte": "En Italie : provenant essentiellement du Piémont au nord-ouest de l'Italie et des Pouilles, ils sont : le Muscat, le Trebbiano, Nebbiolo…"
      },
      {
       "t": "p",
@@ -197,9 +194,6 @@
   ]
  },
  "vins-mutes": {
-  "pages": [
-   "P5"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -333,10 +327,6 @@
   ]
  },
  "effervescents": {
-  "pages": [
-   "P6",
-   "P7"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -658,9 +648,6 @@
   ]
  },
  "liqueurs": {
-  "pages": [
-   "P8"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -845,9 +832,6 @@
   ]
  },
  "armagnac": {
-  "pages": [
-   "P9"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -1007,9 +991,6 @@
   ]
  },
  "calvados": {
-  "pages": [
-   "P10"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -1157,9 +1138,6 @@
   ]
  },
  "cognac": {
-  "pages": [
-   "P11"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -1340,9 +1318,6 @@
   ]
  },
  "gin": {
-  "pages": [
-   "P12"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -1465,9 +1440,6 @@
   ]
  },
  "vodka": {
-  "pages": [
-   "P14"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -1578,9 +1550,6 @@
   ]
  },
  "tequila": {
-  "pages": [
-   "P13"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -1729,9 +1698,6 @@
   ]
  },
  "rhum": {
-  "pages": [
-   "P15"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -1865,9 +1831,6 @@
   ]
  },
  "pisco": {
-  "pages": [
-   "P16"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -2002,13 +1965,10 @@
   ],
   "aVerifier": [
    "Le Chili produit aussi du pisco sous sa propre appellation : la fiche ne présente que le point de vue péruvien.",
-   "La recette ABF du Pisco Sour (4 / 1,5 / 1,5 / 2 cl) diffère de celle de l’IBA (6 / 3 / 2 cl et un blanc d’œuf) : vérifier celle qu’attend le jury."
+   "La recette ABF du Pisco Sour (4 / 1,5 / 1,5 / 2 cl) diffère de celle de l’IBA (6 / 3 / 2 cl et un blanc d’œuf) : les deux versions coexistent."
   ]
  },
  "cafe": {
-  "pages": [
-   "P17"
-  ],
   "sections": [
    {
     "titre": "Élaboration, fabrication",
@@ -2197,9 +2157,6 @@
   ]
  },
  "sodas": {
-  "pages": [
-   "P18"
-  ],
   "sections": [
    {
     "titre": "Élaboration générale des sodas",

@@ -48,13 +48,12 @@ export default function RootLayout() {
         <Stack.Screen name="article/[id]" options={{ title: '' }} />
         <Stack.Screen name="produits" options={{ title: '' }} />
         <Stack.Screen name="culture-bar" options={{ title: '' }} />
-        <Stack.Screen name="partenaires" options={{ title: '' }} />
+        <Stack.Screen name="marques" options={{ title: '' }} />
         <Stack.Screen name="materiel" options={{ title: '' }} />
         <Stack.Screen name="credits" options={{ title: '' }} />
         <Stack.Screen name="guide" options={{ title: '' }} />
         <Stack.Screen name="+not-found" options={{ title: '' }} />
         <Stack.Screen name="outils/quiz" options={{ title: 'Quiz' }} />
-        <Stack.Screen name="outils/quiz-maf" options={{ title: 'Quiz MAF' }} />
         <Stack.Screen name="outils/calculs" options={{ title: 'Calculateurs' }} />
         <Stack.Screen name="outils/mercuriale" options={{ title: 'Ma mercuriale' }} />
       </Stack>

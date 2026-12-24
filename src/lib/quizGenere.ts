@@ -1,17 +1,17 @@
 // Questions générées automatiquement à partir des documents de référence :
-//   - les fiches ABF du dossier « Culture produits » (data/abf.json) : étapes, tableaux, définitions, dates ;
-//   - la frise du dossier « Histoire du cocktail ».
+//   - les fiches ABF (data/abf.json) : étapes, tableaux, définitions, dates ;
+//   - la frise de l'histoire du cocktail.
 // Chaque question garde toutes les mauvaises réponses possibles : le quiz en tire 3 au hasard à chaque partie,
 // si bien que les choix proposés changent d'une série à l'autre.
 
 import ABF_BRUT from '../data/abf.json';
-import type { QuestionMaf } from '../data/quizMaf';
+import type { QuestionBanque } from '../data/banqueQuiz';
 
 type Bloc = { t: string; texte?: string; n?: number; entete?: string[]; lignes?: string[][] };
-type FicheAbf = { pages: string[]; sections: { titre: string; blocs: Bloc[] }[] };
+type FicheAbf = { sections: { titre: string; blocs: Bloc[] }[] };
 const ABF = ABF_BRUT as unknown as Record<string, FicheAbf>;
 
-// Clés des fiches ABF → sujets du quiz MAF.
+// Clés des fiches ABF → sujets du quiz.
 const SUJET: Record<string, string> = { 'vins-mutes': 'porto', effervescents: 'champagne' };
 const NOM: Record<string, string> = {
   vermouth: 'Vermouth', porto: 'Porto', champagne: 'Champagne', liqueurs: 'Liqueurs', armagnac: 'Armagnac',
@@ -48,9 +48,9 @@ const GENRE: Record<string, string> = { mention: 'quelle mention', nom: 'quel no
 const DATE = /^(\d{3,4}|vers|années|entre|xe|x[ivx]+e|\d+e)|siècle/i;
 const ANNEE = /^\d{4}$/;
 
-function genererAbf(): QuestionMaf[] {
-  const res: QuestionMaf[] = [];
-  const ajoute = (x: QuestionMaf) => {
+function genererAbf(): QuestionBanque[] {
+  const res: QuestionBanque[] = [];
+  const ajoute = (x: QuestionBanque) => {
     const faux = [...new Set(x.faux)].filter((f) => f !== x.bonne && !EXCLU.test(f));
     if (faux.length >= 3 && !EXCLU.test(x.bonne) && !EXCLU.test(x.enonce)) res.push({ ...x, faux });
   };
@@ -67,7 +67,7 @@ function genererAbf(): QuestionMaf[] {
   for (const [cle, fiche] of Object.entries(ABF)) {
     const sujet = SUJET[cle] ?? cle;
     const nom = NOM[sujet];
-    const source = `Fiche ABF ${fiche.pages.join('-')}`;
+    const source = 'Fiche ABF';
     const q = (enonce: string, bonne: string, faux: string[]) => ajoute({ sujet, source, enonce, bonne: maj(bonne), faux: faux.map(maj) });
 
     for (const sec of fiche.sections) {
@@ -141,9 +141,9 @@ function genererAbf(): QuestionMaf[] {
   return res.filter((x) => (vus.has(x.enonce) ? false : (vus.add(x.enonce), true)));
 }
 
-export const GENERE_ABF: QuestionMaf[] = genererAbf();
+export const GENERE_ABF: QuestionBanque[] = genererAbf();
 
-// ───────────── Frise du dossier « Histoire du cocktail » ─────────────
+// ───────────── Frise de l'histoire du cocktail ─────────────
 const H = 'Histoire du cocktail';
 const FRISE: [number, string, string][] = [
   [1632, 'vers 1632', 'Naissance du punch en Inde'],
@@ -167,13 +167,13 @@ const FRISE: [number, string, string][] = [
   [1945, '1945', 'Début de la période où le cocktail est « en sommeil »'],
 ];
 
-export const GENERE_FRISE: QuestionMaf[] = FRISE.flatMap(([, date, evt]) => [
+export const GENERE_FRISE: QuestionBanque[] = FRISE.flatMap(([, date, evt]) => [
   { sujet: 'histoire', source: H, enonce: `Frise : de quand date cet événement ? « ${evt} »`, bonne: maj(date), faux: FRISE.filter((f) => f[1] !== date).map((f) => maj(f[1])) },
   { sujet: 'histoire', source: H, enonce: `Frise : que se passe-t-il en ${date} ?`, bonne: evt, faux: FRISE.filter((f) => f[1] !== date).map((f) => f[2]) },
 ]);
 
 /** Question de chronologie tirée au hasard : quel événement est le plus ancien, ou le plus récent ? */
-export function questionChronologie(): QuestionMaf {
+export function questionChronologie(): QuestionBanque {
   const tire = [...FRISE].sort(() => Math.random() - 0.5).slice(0, 4).sort((a, b) => a[0] - b[0]);
   const ancien = Math.random() < 0.5;
   const bonne = ancien ? tire[0] : tire[3];

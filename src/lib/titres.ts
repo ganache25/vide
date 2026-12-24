@@ -9,23 +9,22 @@ export type InfosPage = { titre: string; description: string };
 export const ACCUEIL: InfosPage = {
   titre: 'Knowtail · Cocktails, fiches techniques et culture bar',
   description:
-    'Le site gratuit des professionnels et apprentis du bar : 104 cocktails officiels, culture produits, matériel, fiches techniques chiffrées et quiz de révision.',
+    'Le site gratuit des professionnels et apprentis du bar : 104 cocktails officiels, culture produits, matériel, fiches techniques chiffrées et quiz.',
 };
 
 const FIXES: Record<string, InfosPage> = {
   '/': ACCUEIL,
   '/fiches': { titre: 'Mes fiches', description: 'Créez vos fiches techniques de cocktails : TAV, coût matière et prix de vente calculés en direct, export PDF.' },
-  '/culture': { titre: 'Culture', description: 'Culture produits, culture bar, matériel, partenaires MAF et guide du socle des cocktails.' },
-  '/outils': { titre: 'Outils', description: 'Quiz de révision, mercuriale personnelle et calculateurs pour le bar.' },
+  '/culture': { titre: 'Culture', description: 'Culture produits, culture bar, matériel, maisons et marques, et guide du socle des cocktails.' },
+  '/outils': { titre: 'Outils', description: 'Quiz, mercuriale personnelle et calculateurs pour le bar.' },
   '/produits': { titre: 'Culture produits', description: 'Spiritueux, liqueurs, vins, bières et produits frais : histoire, élaboration, arômes, maisons et cartes.' },
   '/culture-bar': { titre: 'Culture bar', description: 'L’histoire du cocktail, ses grandes figures, ses bars mythiques, ses livres et le métier de barman.' },
-  '/partenaires': { titre: 'Partenaires MAF 2027', description: 'Histoire, dates clés et marques des sociétés partenaires du concours MAF Barman 2027.' },
+  '/marques': { titre: 'Maisons et marques', description: 'Histoire, dates clés et marques des grandes sociétés du bar et des spiritueux.' },
   '/materiel': { titre: 'Matériel de bar', description: 'Outils et verres du bar illustrés : à quoi ils servent et comment s’en servir.' },
   '/guide': { titre: 'Guide du socle', description: 'Bonnes pratiques, familles, méthodes, calcul du TAV et lexique professionnel du bar.' },
   '/credits': { titre: 'Sources et crédits', description: 'Documents, sites et photos utilisés par Knowtail.' },
   '/editeur': { titre: 'Fiche technique', description: 'Composez une fiche technique de cocktail chiffrée.' },
-  '/outils/quiz': { titre: 'Quiz du bar', description: 'Testez vos connaissances : cocktails, produits, matériel, culture bar, histoire et lexique.' },
-  '/outils/quiz-maf': { titre: 'Quiz MAF Barman 2027', description: 'Entraînez-vous au concours MAF Barman : socle des cocktails, fiches produits, histoire du cocktail et marques partenaires.' },
+  '/outils/quiz': { titre: 'Quiz du bar', description: 'Testez vos connaissances : cocktails, produits, matériel, culture bar, histoire, lexique et marques.' },
   '/outils/calculs': { titre: 'Calculateurs', description: 'Coût d’une dose, prix de vente et conversions ml, cl et oz.' },
   '/outils/mercuriale': { titre: 'Ma mercuriale', description: 'Vos prix d’achat et TAV, repris dans vos fiches techniques.' },
 };
@@ -37,6 +36,9 @@ export const ROUTES_PUBLIQUES = [
   ...ALCOOLS.map((a) => `/alcool/${a.id}`),
   ...ARTICLES.map((a) => `/article/${a.id}`),
 ];
+
+/** Adresses déjà diffusées, renvoyées vers la page qui les remplace. */
+export const REDIRECTIONS: Record<string, string> = { '/partenaires': '/marques', '/outils/quiz-maf': '/outils/quiz' };
 
 /** Renvoie null pour une adresse inconnue ou une fiche personnelle. */
 export function infosPage(chemin: string): InfosPage | null {

@@ -1,11 +1,8 @@
-// Sociétés et marques partenaires du concours « Un des Meilleurs Apprentis de France » Employé Barman,
-// session 2027 (annexe 1 du sujet départemental - régional). La liste peut évoluer jusqu'aux épreuves.
-//
-// Ces informations ne viennent pas des dossiers de révision : elles ont été rassemblées en décembre 2026
-// d'après les sites des entreprises, Wikipédia et la presse professionnelle. Seuls les faits concordants ont
-// été retenus ; les dates contestées entre sources ont été écartées.
+// Sociétés et marques du bar : histoire, dates clés et portefeuille. Informations rassemblées en décembre 2026
+// d'après les sites des entreprises, Wikipédia et la presse professionnelle. Seuls les faits concordants ont été
+// retenus ; les dates contestées entre sources ont été écartées.
 
-export type Partenaire = {
+export type Societe = {
   id: string;
   nom: string;
   /** Activité, en quelques mots. */
@@ -17,15 +14,15 @@ export type Partenaire = {
   histoire: string[];
   dates: [string, string][];
   marques: { nom: string; texte: string }[];
-  /** Ce qui relie le partenaire au métier ou au programme. */
+  /** Ce qui relie la société au métier. */
   auBar?: string;
-  /** Questions propres au partenaire : [énoncé, bonne réponse, leurres]. */
+  /** Questions propres à la société : [énoncé, bonne réponse, leurres]. */
   questions: [string, string, string[]][];
 };
 
-export const SOURCE_PARTENAIRES = 'Partenaires MAF 2027 (sites des entreprises, Wikipédia, presse professionnelle)';
+export const SOURCE_SOCIETES = 'sites des entreprises, Wikipédia, presse professionnelle';
 
-export const PARTENAIRES: Partenaire[] = [
+export const SOCIETES: Societe[] = [
   {
     id: 'bacardi-martini',
     nom: 'Bacardi Martini France',
@@ -542,7 +539,7 @@ export const PARTENAIRES: Partenaire[] = [
     histoire: [
       'La maison de cognac Rémy Martin est créée en 1724. Paul-Émile Rémy Martin lance la marque de cognac Louis XIII en 1874.',
       'En 1849, Adolphe Cointreau, confiseur à Angers, se lance dans les liqueurs avec le guignolet ; son frère Édouard-Jean le rejoint. En 1875, Édouard Cointreau, fils d’Édouard-Jean, met au point le triple sec, présenté dans une bouteille carrée.',
-      'Les sociétés des familles Hériard Dubreuil (Rémy Martin) et Cointreau se rapprochent en 1991 pour former Rémy Cointreau. Le Cointreau est produit à Saint-Barthélemy-d’Anjou, au Carré Cointreau, où s’est tenue la finale 2026 du concours.',
+      'Les sociétés des familles Hériard Dubreuil (Rémy Martin) et Cointreau se rapprochent en 1991 pour former Rémy Cointreau. Le Cointreau est produit à Saint-Barthélemy-d’Anjou, au Carré Cointreau.',
     ],
     dates: [
       ['1724', 'Création de la maison Rémy Martin'],

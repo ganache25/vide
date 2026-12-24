@@ -11,7 +11,7 @@ import path from 'node:path';
 
 import { ALCOOLS } from '../src/data/alcools';
 import { TOUS_COCKTAILS } from '../src/data/tousCocktails';
-import { infosPage, ROUTES_PUBLIQUES, titreComplet } from '../src/lib/titres';
+import { infosPage, REDIRECTIONS, ROUTES_PUBLIQUES, titreComplet } from '../src/lib/titres';
 
 const { expo } = JSON.parse(fs.readFileSync('app.json', 'utf8'));
 const base: string = expo.experiments?.baseUrl ?? '';
@@ -73,6 +73,14 @@ for (const route of [...ROUTES_PUBLIQUES, '/editeur']) {
     fs.mkdirSync(path.dirname(cible), { recursive: true });
     fs.writeFileSync(cible, html);
   }
+}
+
+for (const [ancienne, nouvelle] of Object.entries(REDIRECTIONS)) {
+  const url = `${site}${nouvelle}`;
+  fs.writeFileSync(
+    path.join(DIST, `${ancienne}.html`),
+    `<!doctype html><html lang="fr"><meta charset="utf-8"><title>Knowtail</title><link rel="canonical" href="${url}"><meta http-equiv="refresh" content="0; url=${base}${nouvelle}"><a href="${base}${nouvelle}">Continuer</a></html>\n`,
+  );
 }
 
 fs.writeFileSync(path.join(DIST, '404.html'), page('/introuvable', false));
