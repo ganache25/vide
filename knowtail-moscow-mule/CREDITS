@@ -1,0 +1,20 @@
+Knowtail Deco · « Moscow Mule » (based on Art Deco from Lemo-Opuscar)
+
+Picture: everything drawn in code (Canvas2D). No generated images, no third-party artwork.
+Brand: the Knowtail app's colours, wordmark and opening screen (this repository, owned by the user).
+Voice-over: generated with ElevenLabs, voice « Peter - Narrator », model eleven_multilingual_v2 (voix/vo-elevenlabs.mp3, voix/vo-elevenlabs-retake.mp3).
+Story facts: the Moscow Mule sheet of the Knowtail app (src/data/cocktails.ts) and the pages listed in VOIX-OFF.md.
+
+Code: engine/ copied from Lemo-Opuscar styles/art-deco/demo/engine, MIT licence (github.com/lemomo-ai/lemo-opuscar);
+      core/ render, audio and mux tools of Lemo-Opuscar, MIT licence.
+
+Fonts (SIL Open Font License 1.1, licence texts in fonts/, fetched by fonts.sh):
+  DM Serif Display — Colophon Foundry; Poiret One — Denis Masharov; Josefin Sans, Italiana — Santiago Orozco;
+  Limelight — Nicole Fally (style-frame comparison only, not in the film).
+
+Music samples:
+  Piano: "Salamander Grand Piano V3" by Alexander Holm, licensed under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  Samples (CC0): Karoryfer Samples / sfzinstruments, VS Chamber Orchestra: Community Edition (Versilian Studios),
+                 Versilian Community Sample Library (Versilian Studios)
+  Sound effects: synthesised in code (numpy).
+Speech check: faster-whisper (MIT), model "small".
